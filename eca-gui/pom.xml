@@ -35,6 +35,7 @@
         <flatlaf.version>3.6.1</flatlaf.version>
         <jifont-swing.version>1.0.1</jifont-swing.version>
         <jifont-swing-fontawesome.version>4.7.0.1</jifont-swing-fontawesome.version>
+        <configStorageType>IN_MEMORY</configStorageType>
     </properties>
 
     <profiles>
