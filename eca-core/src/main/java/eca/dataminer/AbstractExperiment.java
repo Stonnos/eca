@@ -1,6 +1,7 @@
 package eca.dataminer;
 
 import eca.core.Assert;
+import eca.core.Compressible;
 import eca.core.evaluation.Evaluation;
 import eca.core.evaluation.EvaluationMethod;
 import eca.core.evaluation.EvaluationResults;
@@ -34,7 +35,7 @@ import static eca.util.Utils.shiftRight;
  * @author Roman Batygin
  */
 public abstract class AbstractExperiment<T extends Classifier>
-        implements Experiment<T>, IterableExperiment, Randomizable, Serializable {
+        implements Experiment<T>, IterableExperiment, Randomizable, Serializable, Compressible {
 
     /**
      * Experiment history
@@ -127,6 +128,15 @@ public abstract class AbstractExperiment<T extends Classifier>
     public void setNumIterations(int numIterations) {
         Assert.greaterThanZero(numIterations, ExperimentDictionary.INVALID_NUM_EXPERIMENTS_ERROR_TEXT);
         this.numIterations = numIterations;
+    }
+
+    @Override
+    public void compress() {
+        experiment.forEach(evaluationResults -> {
+            if (evaluationResults.getClassifier() instanceof Compressible compressible) {
+                compressible.compress();
+            }
+        });
     }
 
     /**

@@ -17,6 +17,7 @@ import eca.gui.renderers.JButtonRenderer;
 import eca.gui.tables.models.EnsembleTableModel;
 import eca.model.ReferenceWrapper;
 import eca.report.ReportGenerator;
+import eca.util.MessageTextUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import weka.classifiers.Classifier;
@@ -46,17 +47,22 @@ public class EnsembleTable extends JDataTableBase implements Cleanable {
     private static final int INDEX_COLUMN_MAX_WIDTH = 50;
     private final JFrame parentFrame;
     private final int digits;
-    private ClassificationResultsFrameBase[] classificationResultsFrameBases;
+    private final ClassificationResultsFrameBase[] classificationResultsFrameBases;
 
-    public EnsembleTable(List<Classifier> classifierArrayList, JFrame parent, int digits) {
+    public EnsembleTable(List<Classifier> classifierArrayList, JFrame parent, int digits, boolean showResultsEnabled) {
         super(new EnsembleTableModel(classifierArrayList));
         this.parentFrame = parent;
         this.digits = digits;
         this.classificationResultsFrameBases = new ClassificationResultsFrameBase[classifierArrayList.size()];
         this.getColumnModel().getColumn(EnsembleTableModel.CLASSIFIER_INDEX).setCellRenderer(new ClassifierRenderer());
-        this.getColumnModel().getColumn(EnsembleTableModel.RESULTS_INDEX)
-                .setCellRenderer(new JButtonRenderer(EnsembleTableModel.RESULT_TITLE));
-        this.getColumnModel().getColumn(EnsembleTableModel.RESULTS_INDEX).setCellEditor(new JButtonEnsembleEditor());
+        var resultIndexRenderer = new JButtonRenderer(EnsembleTableModel.RESULT_TITLE);
+        this.getColumnModel().getColumn(EnsembleTableModel.RESULTS_INDEX).setCellRenderer(resultIndexRenderer);
+        if (showResultsEnabled) {
+            this.getColumnModel().getColumn(EnsembleTableModel.RESULTS_INDEX).setCellEditor(
+                    new JButtonEnsembleEditor());
+        } else {
+            resultIndexRenderer.setTooltip(MessageTextUtils.MODEL_EMPTY_DATASET);
+        }
         this.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent evt) {
@@ -76,7 +82,8 @@ public class EnsembleTable extends JDataTableBase implements Cleanable {
     }
 
     private void addHideClassificationResultsFramesListener() {
-        this.parentFrame.addWindowListener(new HideClassificationResultsFramesListener(classificationResultsFrameBases));
+        this.parentFrame.addWindowListener(
+                new HideClassificationResultsFramesListener(classificationResultsFrameBases));
     }
 
     @Override

@@ -25,8 +25,9 @@ public class EnsembleClassifierComponentsProvider extends EvaluationResultsCompo
                                               Instances data,
                                               int maxFractionDigits,
                                               JFrame parent) throws Exception {
+        boolean showResultsEnabled = data.numInstances() > 0;
         EnsembleTable ensembleClassifierStructureTable =
-                new EnsembleTable(classifier.getStructure(), parent, maxFractionDigits);
+                new EnsembleTable(classifier.getStructure(), parent, maxFractionDigits, showResultsEnabled);
         JScrollPane scrollPane = new JScrollPane(ensembleClassifierStructureTable);
         ComponentModel componentModel = new ComponentModel(ENSEMBLE_STRUCTURE_TAB_TITLE, scrollPane);
         return Collections.singletonList(componentModel);

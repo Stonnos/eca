@@ -76,6 +76,7 @@ import static eca.gui.GuiUtils.ICON_SIZE;
 import static eca.gui.GuiUtils.removeComponents;
 import static eca.gui.dictionary.KeyStrokes.REFERENCE_MENU_KEY_STROKE;
 import static eca.gui.dictionary.KeyStrokes.SAVE_FILE_MENU_KEY_STROKE;
+import static eca.util.MessageTextUtils.MODEL_EMPTY_DATASET;
 
 /**
  * Classification results frame.
@@ -209,11 +210,18 @@ public class ClassificationResultsFrameBase extends JFrame {
         inputMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.INFO, ICON_SIZE));
         ActionListener refActionListener = new ReferenceListener(ClassificationResultsFrameBase.this);
         refMenu.addActionListener(refActionListener);
-        ActionListener dataInfoActionListener = new DataInfoActionListener();
-        dataMenu.addActionListener(dataInfoActionListener);
+        if (data.numInstances() > 0) {
+            ActionListener dataInfoActionListener = new DataInfoActionListener();
+            dataMenu.addActionListener(dataInfoActionListener);
 
-        ActionListener attributeStatsActionListener = new AttributeStatsActionListener();
-        statMenu.addActionListener(attributeStatsActionListener);
+            ActionListener attributeStatsActionListener = new AttributeStatsActionListener();
+            statMenu.addActionListener(attributeStatsActionListener);
+        } else {
+            dataMenu.setEnabled(false);
+            dataMenu.setToolTipText(MODEL_EMPTY_DATASET);
+            statMenu.setEnabled(false);
+            statMenu.setToolTipText(MODEL_EMPTY_DATASET);
+        }
 
         fileMenu.add(saveModelMenu);
         serviceMenu.add(dataMenu);

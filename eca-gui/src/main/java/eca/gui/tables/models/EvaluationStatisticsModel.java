@@ -36,6 +36,7 @@ import static eca.gui.dictionary.EvaluationStatisticsDictionary.TOTAL_TIME_TEXT;
 import static eca.gui.dictionary.EvaluationStatisticsDictionary.TRAINING_DATA_METHOD_TEXT;
 import static eca.gui.dictionary.EvaluationStatisticsDictionary.VARIANCE_ERROR_TEXT;
 import static eca.util.ClassifierNamesFactory.getClassifierName;
+import static eca.util.Utils.numInstances;
 
 /**
  * @author Roman Batygin
@@ -90,7 +91,7 @@ public class EvaluationStatisticsModel extends AbstractTableModel {
     private void populateEvaluationStatistics(Evaluation evaluation, Classifier classifier) {
         results.add(new Entry<>(INITIAL_DATA_TEXT, evaluation.getHeader().relationName()));
         results.add(
-                new Entry<>(NUMBER_OF_INSTANCES_TEXT, decimalFormat.format(evaluation.getData().numInstances())));
+                new Entry<>(NUMBER_OF_INSTANCES_TEXT, decimalFormat.format(numInstances(evaluation))));
         results.add(
                 new Entry<>(NUMBER_OF_ATTRIBUTES_TEXT, decimalFormat.format(evaluation.getData().numAttributes())));
         results.add(new Entry<>(NUMBER_OF_CLASSES_TEXT, decimalFormat.format(evaluation.getData().numClasses())));

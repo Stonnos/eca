@@ -224,10 +224,17 @@ public class ReportGenerator {
         velocityContext.put(CLASSIFIERS_OPTIONS, allOptionsMap);
     }
 
+    private static int numInstances(AbstractExperiment<?> experimentHistory) {
+        if (experimentHistory.getHistory() != null && !experimentHistory.getHistory().isEmpty()) {
+            return Utils.numInstances(experimentHistory.getHistory().getFirst().getEvaluation());
+        }
+        return experimentHistory.getData().numInstances();
+    }
+
     private static void fillExperimentInputOptions(AbstractExperiment<?> experimentHistory,
                                                    VelocityContext velocityContext) {
         velocityContext.put(RELATION_NAME, experimentHistory.getData().relationName());
-        velocityContext.put(NUM_INSTANCES, experimentHistory.getData().numInstances());
+        velocityContext.put(NUM_INSTANCES, numInstances(experimentHistory));
         velocityContext.put(NUM_ATTRIBUTES, experimentHistory.getData().numAttributes());
         velocityContext.put(NUM_CLASSES, experimentHistory.getData().numClasses());
         velocityContext.put(CLASS_ATTRIBUTE, experimentHistory.getData().classAttribute().name());

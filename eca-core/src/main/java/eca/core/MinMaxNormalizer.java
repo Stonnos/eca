@@ -114,6 +114,9 @@ public class MinMaxNormalizer implements java.io.Serializable {
         return maXs;
     }
 
+    public Instances getData() {
+        return data;
+    }
 
     /**
      * Normalized instance.

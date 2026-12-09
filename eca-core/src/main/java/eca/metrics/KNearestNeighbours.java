@@ -5,6 +5,7 @@
  */
 package eca.metrics;
 
+import eca.core.Compressible;
 import eca.core.DecimalFormatHandler;
 import eca.core.FilterHandler;
 import eca.core.InstancesHandler;
@@ -39,7 +40,7 @@ import java.util.Objects;
  * @author Roman Batygin
  */
 public class KNearestNeighbours extends AbstractClassifier
-        implements InstancesHandler, DecimalFormatHandler, FilterHandler {
+        implements InstancesHandler, DecimalFormatHandler, FilterHandler, Compressible {
 
     public static final double MIN_WEIGHT = 0.5;
 
@@ -189,6 +190,11 @@ public class KNearestNeighbours extends AbstractClassifier
     public void setDistance(Distance metric) {
         Objects.requireNonNull(metric, "Distance is not specified!");
         this.metric = metric;
+    }
+
+    @Override
+    public void compress() {
+        normalizer.getData().delete();
     }
 
     @Override

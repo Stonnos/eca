@@ -1,6 +1,9 @@
 package eca.gui.renderers;
 
 import eca.gui.GuiUtils;
+import lombok.Getter;
+import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.swing.*;
 import javax.swing.table.TableCellRenderer;
@@ -14,6 +17,10 @@ public class JButtonRenderer extends JButton implements TableCellRenderer {
 
     private final String text;
 
+    @Setter
+    @Getter
+    private String tooltip;
+
     public JButtonRenderer(String text) {
         this.text = text;
     }
@@ -25,6 +32,9 @@ public class JButtonRenderer extends JButton implements TableCellRenderer {
         this.setFont(new Font(table.getFont().getName(), Font.BOLD,
                 table.getFont().getSize()));
         this.setText(text);
+        if (StringUtils.isNotEmpty(tooltip)) {
+            this.setToolTipText(tooltip);
+        }
         return this;
     }
 

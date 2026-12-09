@@ -5,6 +5,7 @@
  */
 package eca.ensemble;
 
+import eca.core.Compressible;
 import eca.core.FilterHandler;
 import eca.core.InstancesHandler;
 import eca.filter.MissingValuesFilter;
@@ -38,7 +39,7 @@ import static eca.util.ClassifierNamesFactory.getClassifierName;
  * @author Roman Batygin
  */
 public class StackingClassifier extends AbstractClassifier
-        implements EnsembleClassifier, InstancesHandler, Randomizable, FilterHandler {
+        implements EnsembleClassifier, InstancesHandler, Randomizable, FilterHandler, Compressible {
 
     private static final String META_SET_NAME = "MetaSet";
     /**
@@ -292,6 +293,19 @@ public class StackingClassifier extends AbstractClassifier
             options[k + 1] = getClassifierName(classifiers.getClassifier(j));
         }
         return options;
+    }
+
+    @Override
+    public void compress() {
+        classifiers.forEach(classifier -> {
+            if (classifier instanceof Compressible compressible) {
+                compressible.compress();
+            }
+        });
+        if (metaClassifier instanceof Compressible compressible) {
+            compressible.compress();
+        }
+        metaSet.delete();
     }
 
     private void addInstances(Instances set) throws Exception {

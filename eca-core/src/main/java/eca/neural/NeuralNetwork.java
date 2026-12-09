@@ -5,6 +5,7 @@
  */
 package eca.neural;
 
+import eca.core.Compressible;
 import eca.core.DecimalFormatHandler;
 import eca.core.FilterHandler;
 import eca.core.InstancesHandler;
@@ -35,7 +36,7 @@ import static eca.neural.NeuralNetworkDictionary.BACK_PROPAGATION_METHOD_TEXT;
  * @author Roman Batygin
  */
 public class NeuralNetwork extends AbstractClassifier implements Iterable, InstancesHandler,
-        ListOptionsHandler, DecimalFormatHandler, Randomizable, FilterHandler {
+        ListOptionsHandler, DecimalFormatHandler, Randomizable, FilterHandler, Compressible {
 
     private static final DecimalFormat COMMON_DECIMAL_FORMAT = NumericFormatFactory.getInstance(Integer.MAX_VALUE);
 
@@ -214,6 +215,11 @@ public class NeuralNetwork extends AbstractClassifier implements Iterable, Insta
         double[] y = multilayerPerceptron.computeOutputVector(x);
         Utils.normalize(y);
         return y;
+    }
+
+    @Override
+    public void compress() {
+        normalizer.getData().delete();
     }
 
     private void fillActivationFunctionOptions(ActivationFunction activationFunction, List<String> options) {

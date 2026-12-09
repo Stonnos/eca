@@ -36,6 +36,7 @@ import java.util.TimeZone;
 import static eca.gui.ButtonUtils.createButton;
 import static eca.gui.GuiUtils.removeComponents;
 import static eca.gui.GuiUtils.showFormattedErrorMessageDialog;
+import static eca.util.MessageTextUtils.MODEL_EMPTY_DATASET;
 
 /**
  * Implements basic experiment frame.
@@ -287,14 +288,21 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
         saveButton = createButton(SAVE_BUTTON_TEXT);
         loadButton = createButton(LOAD_BUTTON_TEXT);
 
-        initialDataButton.addActionListener(e -> {
-            if (dataFrame == null) {
-                dataFrame = new InstancesFrame(experiment.getData(), ExperimentFrame.this);
-            }
-            dataFrame.setVisible(true);
-        });
+        if (experiment.getData().numInstances() > 0) {
+            startButton.addActionListener(e -> startExperiment());
+            initialDataButton.addActionListener(e -> {
+                if (dataFrame == null) {
+                    dataFrame = new InstancesFrame(experiment.getData(), ExperimentFrame.this);
+                }
+                dataFrame.setVisible(true);
+            });
+        } else {
+            initialDataButton.setEnabled(false);
+            initialDataButton.setToolTipText(MODEL_EMPTY_DATASET);
+            startButton.setEnabled(false);
+            startButton.setToolTipText(MODEL_EMPTY_DATASET);
+        }
 
-        startButton.addActionListener(e -> startExperiment());
         stopButton.addActionListener(e -> worker.cancel(true));
         optionsButton.addActionListener(e -> initializeExperimentOptions());
         saveButton.addActionListener(event -> saveExperimentHistory());
