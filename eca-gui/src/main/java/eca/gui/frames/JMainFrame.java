@@ -128,6 +128,7 @@ import weka.core.Instances;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
 import java.awt.*;
@@ -429,9 +430,9 @@ public class JMainFrame extends JFrame {
 
         JPanel upperPanel;
         JPanel lowerPanel;
-        JTextField relationNameTextField;
-        JTextField numInstancesTextField;
-        JTextField numAttributesTextField;
+        JLabel relationNameText;
+        JLabel numInstancesText;
+        JLabel numAttributesText;
 
         JScrollPane dataScrollPane;
         JScrollPane attrScrollPane;
@@ -507,11 +508,11 @@ public class JMainFrame extends JFrame {
             nameMenu.addActionListener(e -> {
                 String newRelationName = (String) JOptionPane.showInputDialog(DataInternalFrame.this,
                         DATA_NAME_TEXT, NEW_DATA_NAME_TEXT, JOptionPane.INFORMATION_MESSAGE, null,
-                        null, relationNameTextField.getText());
+                        null, relationNameText.getText());
                 if (newRelationName != null) {
                     String trimName = newRelationName.trim();
                     if (!StringUtils.isEmpty(trimName)) {
-                        relationNameTextField.setText(trimName);
+                        relationNameText.setText(trimName);
                         menu.setText(trimName);
                         instanceTable.setRelationName(trimName);
                     }
@@ -532,35 +533,35 @@ public class JMainFrame extends JFrame {
         }
 
         void setRelationInfo(Instances data) {
-            relationNameTextField.setText(data.relationName());
-            numInstancesTextField.setText(String.valueOf(data.numInstances()));
-            numAttributesTextField.setText(String.valueOf(data.numAttributes()));
+            relationNameText.setText(data.relationName());
+            numInstancesText.setText(String.valueOf(data.numInstances()));
+            numAttributesText.setText(String.valueOf(data.numAttributes()));
         }
 
         void createUpperPanel() {
             upperPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
             upperPanel.setBorder(PanelBorderUtils.createTitledBorder(UPPER_TITLE));
-            relationNameTextField = new JTextField(RELATION_NAME_FIELD_LENGTH);
-            relationNameTextField.setEditable(false);
-            relationNameTextField.setBackground(Color.WHITE);
-            numInstancesTextField = new JTextField(NUM_INSTANCES_FIELD_LENGTH);
-            numInstancesTextField.setEditable(false);
-            numInstancesTextField.setBackground(Color.WHITE);
-            numAttributesTextField = new JTextField(NUM_ATTRIBUTES_FIELD_LENGTH);
-            numAttributesTextField.setEditable(false);
-            numAttributesTextField.setBackground(Color.WHITE);
+            relationNameText = new JLabel();
+            relationNameText.setBackground(Color.WHITE);
+            relationNameText.setBorder(new EmptyBorder(0, 0, 0, 50));
+            numInstancesText = new JLabel();
+            numInstancesText.setBackground(Color.WHITE);
+            numInstancesText.setBorder(new EmptyBorder(0, 0, 0, 50));
+            numAttributesText = new JLabel();
+            numAttributesText.setBackground(Color.WHITE);
+            numAttributesText.setBorder(new EmptyBorder(0, 0, 0, 50));
             JLabel dataNameLabel = new JLabel(DATA_NAME_TEXT);
             dataNameLabel.setFont(dataNameLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(dataNameLabel);
-            upperPanel.add(relationNameTextField);
+            upperPanel.add(relationNameText);
             JLabel instancesNumberLabel = new JLabel(NUMBER_OF_INSTANCES_TEXT);
             instancesNumberLabel.setFont(instancesNumberLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(instancesNumberLabel);
-            upperPanel.add(numInstancesTextField);
+            upperPanel.add(numInstancesText);
             JLabel attributesNumberLabel = new JLabel(NUMBER_OF_ATTRIBUTES_TEXT);
             attributesNumberLabel.setFont(attributesNumberLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(attributesNumberLabel);
-            upperPanel.add(numAttributesTextField);
+            upperPanel.add(numAttributesText);
             this.add(upperPanel, new GridBagConstraints(0, 0, 1, 1, 1, 0,
                     GridBagConstraints.CENTER, GridBagConstraints.BOTH,
                     new Insets(5, 0, 5, 0), 0, 0));
@@ -626,7 +627,7 @@ public class JMainFrame extends JFrame {
                 classBox.addItem(data.attribute(i).name());
             }
             classBox.setSelectedIndex(data.classIndex());
-            instanceTable = new InstancesTable(data, numInstancesTextField, classBox);
+            instanceTable = new InstancesTable(data, numInstancesText, classBox);
             dataScrollPane.setViewportView(instanceTable);
             attributesTable = new AttributesTable(data, instanceTable, classBox);
             instanceTable.setAttributesTable(attributesTable);

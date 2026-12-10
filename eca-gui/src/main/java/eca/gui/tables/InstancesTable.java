@@ -100,7 +100,7 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
     private boolean lastSortAscending = true;
 
     public InstancesTable(Instances data,
-                          JTextField numInstances,
+                          JLabel numInstances,
                           JComboBox<String> classBox) {
         super(new InstancesTableModel(data));
         this.classBox = classBox;
@@ -149,7 +149,7 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
         classBox.addActionListener(event -> classModificationCount++);
     }
 
-    private void createPopupMenuList(final JTextField numInstances) {
+    private void createPopupMenuList(final JLabel numInstances) {
         JPopupMenu popMenu = this.getComponentPopupMenu();
         JMenuItem deleteMenu = new JMenuItem(DELETE_ATTR_MENU_TEXT);
         deleteMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TIMES, ICON_SIZE));
@@ -189,7 +189,7 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
             if (i != -1) {
                 getInstancesTableModel().remove(i);
             }
-            numInstances.setText(String.valueOf(getInstancesTableModel().getRowCount()));
+            numInstances.setText(String.valueOf(getInstancesTableModel().getTotalSize()));
         });
 
         deleteAllMenu.addActionListener(e -> {
@@ -197,7 +197,7 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
             if (i.length != 0) {
                 getInstancesTableModel().remove(i);
             }
-            numInstances.setText(String.valueOf(getInstancesTableModel().getRowCount()));
+            numInstances.setText(String.valueOf(getInstancesTableModel().getTotalSize()));
         });
 
         insertMenu.addActionListener(e -> {
@@ -205,7 +205,7 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
             createNewInstanceDialog.setVisible(true);
             if (createNewInstanceDialog.isDialogResult()) {
                 getInstancesTableModel().addRow(createNewInstanceDialog.getValues());
-                numInstances.setText(String.valueOf(getInstancesTableModel().getRowCount()));
+                numInstances.setText(String.valueOf(getInstancesTableModel().getTotalSize()));
             }
             createNewInstanceDialog.dispose();
         });
@@ -216,13 +216,13 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
                     JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (result == JOptionPane.YES_OPTION) {
                 getInstancesTableModel().clear();
-                numInstances.setText(String.valueOf(getInstancesTableModel().getRowCount()));
+                numInstances.setText(String.valueOf(getInstancesTableModel().getTotalSize()));
             }
         });
 
         missMenu.addActionListener(e -> {
             getInstancesTableModel().removeMissing();
-            numInstances.setText(String.valueOf(getInstancesTableModel().getRowCount()));
+            numInstances.setText(String.valueOf(getInstancesTableModel().getTotalSize()));
         });
 
         reValueMenu.addActionListener(e -> {
