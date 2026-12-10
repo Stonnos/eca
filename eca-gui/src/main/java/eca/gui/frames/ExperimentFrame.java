@@ -178,6 +178,8 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             experimentResultsPane.setText(ReportGenerator.getExperimentResultsAsHtml(experimentHistory,
                     CONFIG_SERVICE.getApplicationConfig().getExperimentConfig().getNumBestResults()));
             experimentResultsPane.setCaretPosition(0);
+        } else {
+            experimentResultsPane.setText("");
         }
     }
 
