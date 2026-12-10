@@ -50,6 +50,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             ConfigurationService.getApplicationConfigService();
 
     private static final String BUILDING_PROGRESS_TITLE = "Пожалуйста подождите, идет построение моделей...";
+    private static final String STOP_PROGRESS_TITLE = "Пожалуйста подождите, идет остановка эксперимента...";
     private static final String LOAD_EXPERIMENT_TITLE = "Пожалуйста подождите, идет загрузка истории эксперимента...";
     private static final String SAVE_EXPERIMENT_TITLE = "Пожалуйста подождите, идет сохранение истории эксперимента...";
     private static final String EXPERIMENT_HISTORY_TITLE = "История эксперимента";
@@ -303,7 +304,12 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             startButton.setToolTipText(MODEL_EMPTY_DATASET);
         }
 
-        stopButton.addActionListener(e -> worker.cancel(true));
+        stopButton.addActionListener(e -> {
+            experimentResultsPane.setText(
+                    String.format(PROGRESS_TITLE_FORMAT, EXPERIMENT_RESULTS_FONT_SIZE, STOP_PROGRESS_TITLE));
+            stopButton.setEnabled(false);
+            worker.cancel(true);
+        });
         optionsButton.addActionListener(e -> initializeExperimentOptions());
         saveButton.addActionListener(event -> saveExperimentHistory());
         loadButton.addActionListener(event -> loadExperiment());
