@@ -119,6 +119,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
     private InstancesFrame dataFrame;
 
     private volatile boolean disposed;
+    private volatile boolean finished;
 
     protected ExperimentFrame(Class<T> experimentClass, T experiment, JFrame parent, int digits) {
         Objects.requireNonNull(experimentClass, "Expected not null experiment class");
@@ -189,6 +190,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
         experimentProgressBar.setValue(0);
         worker = new ExperimentWorker();
         timer = new TimeWorker();
+        finished = false;
     }
 
     private void createEvaluationMethodPanel() {
@@ -485,7 +487,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
         @Override
         protected Void doInBackground() {
             Date startTime = new Date();
-            while (!worker.isDone()) {
+            while (!finished) {
                 try {
                     Thread.sleep(TIMER_DELAY_IN_MILLIS);
                     long currentTimeMillis = new Date().getTime() - startTime.getTime();
@@ -540,6 +542,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             setProgress(100);
             setStateForButtons(true);
             setStateForOptions(true);
+            finished = true;
             if (!disposed) {
                 if (!error) {
                     experimentTable.sortByBestResults();
