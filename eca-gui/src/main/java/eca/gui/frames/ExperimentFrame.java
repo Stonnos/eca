@@ -32,6 +32,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.concurrent.Executors;
 
 import static eca.gui.ButtonUtils.createButton;
 import static eca.gui.GuiUtils.removeComponents;
@@ -139,7 +140,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
     public void dispose() {
         disposed = true;
         if (worker != null && !worker.isCancelled()) {
-            worker.cancel(true);
+            cancelExperiment();
         }
         worker = null;
         experimentTable.clearAndResetExperimentModel();
@@ -188,6 +189,8 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
 
     protected void doBegin() {
         experimentProgressBar.setValue(0);
+        experiment.setCanceled(false);
+        experiment.incrementRunId();
         worker = new ExperimentWorker();
         timer = new TimeWorker();
         finished = false;
@@ -312,7 +315,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             experimentResultsPane.setText(
                     String.format(PROGRESS_TITLE_FORMAT, EXPERIMENT_RESULTS_FONT_SIZE, STOP_PROGRESS_TITLE));
             stopButton.setEnabled(false);
-            worker.cancel(true);
+            cancelExperiment();
         });
         optionsButton.addActionListener(e -> initializeExperimentOptions());
         saveButton.addActionListener(event -> saveExperimentHistory());
@@ -345,6 +348,11 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
                 new GridBagConstraints(0, 7, 1, 1, 1, 0,
                         GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(0, 5, 10, 5), 0, 0));
         return experimentMenuPanel;
+    }
+
+    private void cancelExperiment() {
+        experiment.setCanceled(true);
+        worker.cancel(true);
     }
 
     private void createTimerField() {
@@ -524,17 +532,30 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
 
         @Override
         protected Void doInBackground() {
+            var stepExecutor = Executors.newSingleThreadExecutor();
             try {
                 while (!isCancelled() && object.hasNext()) {
-                    performNextIteration();
+                    performNextIteration(stepExecutor);
                     updateProgress();
                 }
-            } catch (Throwable e) {
-                LoggerUtils.error(log, e);
-                error = true;
-                experimentResultsPane.setText(e.toString());
+            } catch (Throwable ex) {
+                handleError(ex);
+            } finally {
+                stepExecutor.shutdownNow();
             }
             return null;
+        }
+
+        private void handleError(Throwable ex) {
+            if (!isCancelled() && !disposed) {
+                LoggerUtils.error(log, ex.getCause());
+                error = true;
+                SwingUtilities.invokeLater(() -> {
+                    if (!disposed && experimentResultsPane != null) {
+                        experimentResultsPane.setText(String.valueOf(ex.getCause()));
+                    }
+                });
+            }
         }
 
         @Override
@@ -556,14 +577,21 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             }
         }
 
-        private void performNextIteration() {
+        private void performNextIteration(java.util.concurrent.ExecutorService executorService) {
             try {
-                object.next();
+                var stepFuture = executorService.submit(() -> {
+                    object.next();
+                    return null;
+                });
+                stepFuture.get();
                 if (!isCancelled()) {
                     experimentTable.notifyLastInsertedResults();
                 }
-            } catch (Exception e) {
-                LoggerUtils.error(log, e);
+            } catch (InterruptedException ex) {
+                log.warn("Experiment {} has been interrupted", experimentId);
+                Thread.currentThread().interrupt();
+            } catch (Exception ex) {
+                LoggerUtils.error(log, ex);
             }
         }
 

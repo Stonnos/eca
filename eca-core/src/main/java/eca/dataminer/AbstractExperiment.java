@@ -14,6 +14,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static eca.util.Utils.shiftRight;
 
@@ -36,6 +37,10 @@ import static eca.util.Utils.shiftRight;
  */
 public abstract class AbstractExperiment<T extends Classifier>
         implements Experiment<T>, IterableExperiment, Randomizable, Serializable, Compressible {
+
+    private transient AtomicInteger runId = new AtomicInteger();
+
+    private transient volatile boolean canceled;
 
     /**
      * Experiment history
@@ -87,7 +92,7 @@ public abstract class AbstractExperiment<T extends Classifier>
      **/
     private final T classifier;
 
-    private ExperimentHistoryModeVisitor experimentHistoryModeVisitor= new ExperimentHistoryModeVisitorImpl();
+    private ExperimentHistoryModeVisitor experimentHistoryModeVisitor = new ExperimentHistoryModeVisitorImpl();
 
     private ClassifierComparator classifierComparator = new ClassifierComparator();
 
@@ -239,6 +244,14 @@ public abstract class AbstractExperiment<T extends Classifier>
         return experiment;
     }
 
+    public boolean isCanceled() {
+        return canceled;
+    }
+
+    public void setCanceled(boolean canceled) {
+        this.canceled = canceled;
+    }
+
     /**
      * Sorts experiment history by best results.
      */
@@ -254,16 +267,34 @@ public abstract class AbstractExperiment<T extends Classifier>
         }
     }
 
+    public void incrementRunId() {
+        runId = getOrInitRunId();
+        runId.incrementAndGet();
+    }
+
     protected final EvaluationResults evaluateModel(Classifier model) throws Exception {
+        int expectedRunId = getOrInitRunId().get();
         Evaluation evaluation = EvaluationService.evaluateModel(model, getData(),
                 getEvaluationMethod(), getNumFolds(), getNumTests(), seed);
         EvaluationResults evaluationResults = new EvaluationResults(model, evaluation);
-        addEvaluationResults(evaluationResults);
+        synchronized (this) {
+            if (isCanceled() || getOrInitRunId().get() != expectedRunId) {
+                throw new InterruptedException("Experiment run canceled");
+            }
+            addEvaluationResults(evaluationResults);
+        }
         return evaluationResults;
     }
 
     private void addEvaluationResults(EvaluationResults evaluationResults) {
         getExperimentHistoryMode().visit(experimentHistoryModeVisitor, evaluationResults);
+    }
+
+    private synchronized AtomicInteger getOrInitRunId() {
+        if (runId == null) {
+            runId = new AtomicInteger();
+        }
+        return runId;
     }
 
     /**
@@ -281,7 +312,7 @@ public abstract class AbstractExperiment<T extends Classifier>
             addIfBest(evaluationResults);
         }
 
-        synchronized void addIfBest(EvaluationResults evaluationResults) {
+        void addIfBest(EvaluationResults evaluationResults) {
             int pos = getPositionInHistory(evaluationResults);
             if (getHistory().size() == numBestResults) {
                 if (pos < getHistory().size()) {
