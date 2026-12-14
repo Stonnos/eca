@@ -243,6 +243,14 @@ public class Neuron implements java.io.Serializable {
         return inLinks.iterator();
     }
 
+    public ArrayList<NeuralLink> getInLinksList() {
+        return inLinks;
+    }
+
+    public ArrayList<NeuralLink> getOutLinksList() {
+        return outLinks;
+    }
+
     /**
      * Calculates the summary value of input signals.
      *

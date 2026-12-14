@@ -347,12 +347,15 @@ public class MultilayerPerceptron implements java.io.Serializable {
      */
     public double[] computeOutputVector(double[] x) {
         checkVector(x, getNumInNeurons());
-        double[] y = new double[getNumOutNeurons()];
-        for (int i = 0; i < getNumInNeurons(); i++) {
+        return computeOutputVectorInternal(x, new double[numOutNeurons]);
+    }
+
+    private double[] computeOutputVectorInternal(double[] x, double[] y) {
+        for (int i = 0; i < numInNeurons; i++) {
             inLayerNeurons[i].setOutValue(x[i]);
         }
         computeValuesInHiddenLayer();
-        for (int i = 0; i < getNumOutNeurons(); i++) {
+        for (int i = 0; i < numOutNeurons; i++) {
             Neuron u = outLayerNeurons[i];
             u.sum();
             y[i] = u.process();
@@ -394,38 +397,24 @@ public class MultilayerPerceptron implements java.io.Serializable {
         private int i;
         private final double[][] input;
         private final double[][] output;
+        private final double[] outputBuffer;
 
-        /**
-         * Creates <tt>IterativeBuilder</tt> object.
-         *
-         * @param input  input vector
-         * @param output output vector
-         */
         public IterativeBuilder(double[][] input, double[][] output) {
             this.input = input;
             this.output = output;
+            this.outputBuffer = new double[getNumOutNeurons()];
         }
 
-        /**
-         * Returns the current number of iteration.
-         *
-         * @return the current number of iteration
-         */
         public int index() {
             return i;
         }
 
-        /**
-         * Performs the next iteration and returns its number.
-         *
-         * @return the number of next iteration.
-         */
         public int next() {
             if (!isNext()) {
                 throw new NoSuchElementException();
             }
             int j = i % input.length;
-            double[] y = computeOutputVector(input[j]);
+            double[] y = computeOutputVectorInternal(input[j], outputBuffer);
             if (NeuralNetworkUtil.error(y, output[j]) < minError || i > numIterations) {
                 i = numIterations - 1;
             } else {
@@ -434,15 +423,9 @@ public class MultilayerPerceptron implements java.io.Serializable {
             return ++i;
         }
 
-        /**
-         * Returns <tt>true</tt> if the next iteration is exists.
-         *
-         * @return <tt>true</tt> if the next iteration is exists.
-         */
         public boolean isNext() {
             return i < getNumIterations();
         }
-
     }
 
     private void createLayers() {

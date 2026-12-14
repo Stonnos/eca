@@ -134,7 +134,8 @@ public class NeuralNetworkUtil {
     public static double error(double[] actual, double[] expected) {
         double error = 0.0;
         for (int i = 0; i < actual.length; i++) {
-            error += Math.pow(actual[i] - expected[i], 2);
+            double diff = actual[i] - expected[i];
+            error += diff * diff;
         }
         return 0.5 * error;
     }

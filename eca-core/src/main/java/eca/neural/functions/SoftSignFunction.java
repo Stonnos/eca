@@ -31,7 +31,8 @@ public class SoftSignFunction extends AbstractFunction {
 
     @Override
     public double derivative(double s) {
-        return getCoefficient() / Math.pow((1.0 + Math.abs(s)), 2);
+        double y = 1.0 + Math.abs(s);
+        return getCoefficient() / (y * y);
     }
 
 }
