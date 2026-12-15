@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /**
  * Utility class.
@@ -197,6 +198,20 @@ public class Utils {
             names[i] = data.attribute(i).name();
         }
         return names;
+    }
+
+    /**
+     * Gets nominal attributes names as array.
+     *
+     * @param data - instances
+     * @return attributes names as array
+     */
+    public static String[] getNominalAttributeNames(Instances data) {
+        return IntStream.range(0, data.numAttributes())
+                .mapToObj(data::attribute)
+                .filter(Attribute::isNominal)
+                .map(Attribute::name)
+                .toArray(String[]::new);
     }
 
     /**

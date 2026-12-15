@@ -29,7 +29,6 @@ public class ContingencyTableOptionsDialog extends JDialog {
     private static final String ATTRIBUTES_TEXT = "Атрибуты";
     private static final String CHI_SQUARE_OPTIONS_TEXT =
             "<html><body>Настройки теста &chi;&sup2;</body></html>";
-    private static final String INVALID_ATTR_TYPE_ERROR_FORMAT = "Атрибут '%s' не является категориальным атрибутом!";
     private static final String DUPLICATE_ATTRIBUTES_ERROR_MESSAGE = "Необходимо выбрать разные атрибуты!";
     private static final Dimension COMBO_BOX_DIM = new Dimension(250, 25);
 
@@ -52,12 +51,12 @@ public class ContingencyTableOptionsDialog extends JDialog {
         this.setLocationRelativeTo(parent);
     }
 
-    public int gerRowAttributeIndex() {
-        return rowAttributeComboBox.getSelectedIndex();
+    public String gerRowAttribute() {
+        return rowAttributeComboBox.getSelectedItem().toString();
     }
 
-    public int gerColAttributeIndex() {
-        return colAttributeComboBox.getSelectedIndex();
+    public String gerColAttribute() {
+        return colAttributeComboBox.getSelectedItem().toString();
     }
 
     public double getAlpha() {
@@ -109,19 +108,13 @@ public class ContingencyTableOptionsDialog extends JDialog {
         int colAttrIndex = colAttributeComboBox.getSelectedIndex();
         if (rowAttrIndex == colAttrIndex) {
             throw new IllegalArgumentException(DUPLICATE_ATTRIBUTES_ERROR_MESSAGE);
-        } else if (!data.attribute(rowAttrIndex).isNominal()) {
-            throw new IllegalArgumentException(
-                    String.format(INVALID_ATTR_TYPE_ERROR_FORMAT, data.attribute(rowAttrIndex).name()));
-        } else if (!data.attribute(colAttrIndex).isNominal()) {
-            throw new IllegalArgumentException(
-                    String.format(INVALID_ATTR_TYPE_ERROR_FORMAT, data.attribute(colAttrIndex).name()));
         }
     }
 
     private JPanel createAttributesPanel() {
         JPanel attributesPanel = new JPanel(new GridBagLayout());
         attributesPanel.setBorder(PanelBorderUtils.createTitledBorder(ATTRIBUTES_TEXT));
-        String[] attributesNames = Utils.getAttributeNames(data);
+        String[] attributesNames = Utils.getNominalAttributeNames(data);
         rowAttributeComboBox = new JComboBox<>(attributesNames);
         rowAttributeComboBox.setPreferredSize(COMBO_BOX_DIM);
         rowAttributeComboBox.setMinimumSize(COMBO_BOX_DIM);
@@ -131,7 +124,7 @@ public class ContingencyTableOptionsDialog extends JDialog {
         colAttributeComboBox.setPreferredSize(COMBO_BOX_DIM);
         colAttributeComboBox.setMinimumSize(COMBO_BOX_DIM);
         colAttributeComboBox.setMinimumSize(COMBO_BOX_DIM);
-        colAttributeComboBox.setSelectedIndex(1);
+        colAttributeComboBox.setSelectedIndex(attributesNames.length > 1 ? 1 : 0);
         attributesPanel.add(new JLabel(ROW_ATTR_TEXT),
                 new GridBagConstraints(0, 0, 1, 1, 1, 1,
                         GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(10, 10, 10, 10), 0, 0));
