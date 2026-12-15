@@ -253,7 +253,7 @@ public class KNearestNeighbours extends AbstractClassifier
             ins.setDistance(metric.distance(instance, normalizedData.instance(i)));
         }
 
-        Arrays.parallelSort(distances);
+        Arrays.sort(distances);
 
         double[] weights = new double[instance.numClasses()];
         for (int i = 0; i < numNeighbours; i++) {
