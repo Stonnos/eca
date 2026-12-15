@@ -111,7 +111,6 @@ public class EnsembleOptionsDialog extends ClassifierOptionsDialogBase<AbstractH
     @Override
     public void dispose() {
         baseClassifiersListModel.clear();
-        baseClassifiersListModel = null;
         super.dispose();
     }
 
