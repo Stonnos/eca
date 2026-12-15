@@ -1974,19 +1974,18 @@ public class JMainFrame extends JFrame {
                         if (contingencyTableOptionsDialog.isDialogResult()) {
                             String rowAttrName = contingencyTableOptionsDialog.gerRowAttribute();
                             String colAttrName = contingencyTableOptionsDialog.gerColAttribute();
-                            Attribute rowAttr = dataBuilder.getResult().getData().attribute(rowAttrName);
-                            Attribute colAttr = dataBuilder.getResult().getData().attribute(colAttrName);
+                            Attribute rowAttribute = dataBuilder.getResult().getData().attribute(rowAttrName);
+                            Attribute colAttribute = dataBuilder.getResult().getData().attribute(colAttrName);
                             ContingencyTable contingencyTable = new ContingencyTable(dataBuilder.getResult().getData());
                             contingencyTable.setAlpha(contingencyTableOptionsDialog.getAlpha());
                             contingencyTable.setUseYates(contingencyTableOptionsDialog.isUseYates());
                             ContingencyTableAction contingencyTableAction =
-                                    new ContingencyTableAction(contingencyTable, rowAttr.index(), colAttr.index());
+                                    new ContingencyTableAction(contingencyTable, rowAttribute.index(),
+                                            colAttribute.index());
                             LoadDialog progress = new LoadDialog(JMainFrame.this, contingencyTableAction,
                                     CONTINGENCY_TABLE_LOADING_MESSAGE);
 
                             processAsyncTask(progress, () -> {
-                                Attribute rowAttribute = dataBuilder.getResult().getData().attribute(rowAttrName);
-                                Attribute colAttribute = dataBuilder.getResult().getData().attribute(colAttrName);
                                 DecimalFormat decimalFormat = NumericFormatFactory.getInstance();
                                 decimalFormat.setMaximumFractionDigits(maximumFractionDigits);
                                 ContingencyTableReportModel reportModel = new ContingencyTableReportModel();
