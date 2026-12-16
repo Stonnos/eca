@@ -78,10 +78,12 @@ public class ClassifyInstanceTable extends JDataTableBase {
         this.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent evt) {
-                Point p = new Point(evt.getX(), evt.getY());
-                int i = rowAtPoint(p);
-                int j = columnAtPoint(p);
-                changeSelection(i, j, false, false);
+                if (!isEditing()) {
+                    Point p = new Point(evt.getX(), evt.getY());
+                    int i = rowAtPoint(p);
+                    int j = columnAtPoint(p);
+                    changeSelection(i, j, false, false);
+                }
             }
         });
         this.setAutoResizeOff(false);
@@ -252,6 +254,12 @@ public class ClassifyInstanceTable extends JDataTableBase {
                 if (value == null && model.getSize() > 0) {
                     comboBox.setSelectedIndex(0);
                 }
+                SwingUtilities.invokeLater(() -> {
+                    if (comboBox.isShowing()) {
+                        comboBox.requestFocusInWindow();
+                        comboBox.showPopup();
+                    }
+                });
                 return component;
             } else {
                 JTextField textField = (JTextField) textEditor.getComponent();
