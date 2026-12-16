@@ -76,11 +76,13 @@
         </tr>
     #end
 </table>
+#set($figureNum = 1)
 #if($rocCurveImage)
 <figure class="attachment">
     <p><img src="data:image/png;base64,$rocCurveImage.base64String"></p>
 </figure>
-<div class="img-caption">Рисунок 1 $rocCurveImage.title</div>
+<div class="img-caption">Рисунок $figureNum $rocCurveImage.title</div>
+#set($figureNum = $figureNum + 1)
 #end
 </body>
 </html>

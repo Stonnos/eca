@@ -12,7 +12,8 @@
         <p><img src="data:image/png;base64,$networkImage.base64String"></p>
     </figure>
 </div>
-<div class="img-caption">Рисунок 2 $networkImage.title</div>
+<div class="img-caption">Рисунок $figureNum $networkImage.title</div>
+#set($figureNum = $figureNum + 1)
 #end
 </body>
 </html>
