@@ -149,21 +149,32 @@ public class ClassifyInstanceTable extends JDataTableBase {
         return (ClassifyInstanceTableModel) this.getModel();
     }
 
-    public void fillRandomInstanceFromDataset() {
+    private static final int DAYS_IN_YEAR = 365;
+    private static final long MS_IN_DAY = 24L * 60 * 60 * 1000;
+    private static final double MAX_RANDOM_NUMBER = 100.0;
+
+    public void fillRandomInstance() {
         if (this.isEditing()) {
             this.getCellEditor().stopCellEditing();
         }
         Instances data = data();
-        if (data.numInstances() == 0) {
-            return;
-        }
-        Instance randomInstance = data.instance(random.nextInt(data.numInstances()));
-        SimpleDateFormat dateFormat = new SimpleDateFormat(CONFIG_SERVICE.getApplicationConfig().getDateFormat());
-        for (int row = 0; row < this.getRowCount(); row++) {
-            int attrIndex = row >= data.classIndex() ? row + 1 : row;
-            Attribute attribute = data.attribute(attrIndex);
-            String formattedValue = formatInstanceValue(randomInstance, attribute, dateFormat);
-            this.setValueAt(formattedValue, row, ClassifyInstanceTableModel.INPUT_TEXT_COLUMN_INDEX);
+        SimpleDateFormat dateFormat = new SimpleDateFormat(
+                CONFIG_SERVICE.getApplicationConfig().getDateFormat());
+        if (data.numInstances() > 0) {
+            Instance randomInstance = data.instance(random.nextInt(data.numInstances()));
+            for (int row = 0; row < this.getRowCount(); row++) {
+                int attrIndex = row >= data.classIndex() ? row + 1 : row;
+                Attribute attribute = data.attribute(attrIndex);
+                String formattedValue = formatInstanceValue(randomInstance, attribute, dateFormat);
+                this.setValueAt(formattedValue, row, ClassifyInstanceTableModel.INPUT_TEXT_COLUMN_INDEX);
+            }
+        } else {
+            for (int row = 0; row < this.getRowCount(); row++) {
+                int attrIndex = row >= data.classIndex() ? row + 1 : row;
+                Attribute attribute = data.attribute(attrIndex);
+                String generatedValue = generateRandomMetadataValue(attribute, dateFormat, random);
+                this.setValueAt(generatedValue, row, ClassifyInstanceTableModel.INPUT_TEXT_COLUMN_INDEX);
+            }
         }
     }
 
@@ -178,6 +189,20 @@ public class ClassifyInstanceTable extends JDataTableBase {
             return dateFormat.format(new Date((long) instance.value(attribute)));
         }
         return decimalFormat.format(instance.value(attribute));
+    }
+
+    private String generateRandomMetadataValue(Attribute attribute, SimpleDateFormat dateFormat, Random random) {
+        if (attribute.isNominal()) {
+            return attribute.numValues() > 0
+                    ? attribute.value(random.nextInt(attribute.numValues()))
+                    : null;
+        }
+        if (attribute.isDate()) {
+            long randomOffset = (long) (random.nextDouble() * DAYS_IN_YEAR * MS_IN_DAY);
+            return dateFormat.format(new Date(System.currentTimeMillis() - randomOffset));
+        }
+        double randomValue = random.nextDouble() * MAX_RANDOM_NUMBER;
+        return decimalFormat.format(randomValue);
     }
 
     /**

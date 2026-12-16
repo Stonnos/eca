@@ -18,7 +18,6 @@ import java.awt.*;
 import java.io.StringWriter;
 
 import static eca.gui.ButtonUtils.createButton;
-import static eca.util.MessageTextUtils.MODEL_EMPTY_DATASET;
 import static javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED;
 import static javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED;
 
@@ -31,7 +30,7 @@ public class ClassifyInstancePanel extends JPanel {
     private static final String VM_TEMPLATES_CLASSIFY_OBJECT_VM = "vm-templates/classifyObject.vm";
 
     private static final String CLASSIFY_INFO = "Классифицировать новый пример";
-    private static final String GENERATE_INFO = "Заполнить таблицу случайным примером из исходной выборки";
+    private static final String GENERATE_INFO = "Заполнить таблицу случайным примером";
     private static final String RESET_INFO = "Сбросить все значения в таблице";
     private static final String CLASSIFY_INSTANCE_TITLE = "Классификация примера";
     private static final String CLASSIFY_BUTTON_TEXT = "Классифицировать";
@@ -104,12 +103,9 @@ public class ClassifyInstancePanel extends JPanel {
         if (classifyInstanceTable.data().numInstances() > 0) {
             generateButton.setToolTipText(GENERATE_INFO);
             generateButton.addActionListener(e -> {
-                classifyInstanceTable.fillRandomInstanceFromDataset();
+                classifyInstanceTable.fillRandomInstance();
                 classField.setText(StringUtils.EMPTY);
             });
-        } else {
-            generateButton.setEnabled(false);
-            generateButton.setToolTipText(MODEL_EMPTY_DATASET);
         }
 
         JButton resetButton = createButton(RESET_BUTTON_TEXT);
