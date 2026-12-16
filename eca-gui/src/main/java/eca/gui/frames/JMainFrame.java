@@ -1266,6 +1266,22 @@ public class JMainFrame extends JFrame {
         serviceMenu.add(backgroundTasksMenu);
         serviceMenu.add(ecaServiceMenu);
 
+        JMenuItem monitorMenu = new JMenuItem("Мониторинг ресурсов");
+        monitorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TACHOMETER, ICON_SIZE));
+        monitorMenu.addActionListener(new ActionListener() {
+
+            SystemMonitorFrame systemMonitorFrame;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (systemMonitorFrame == null) {
+                    systemMonitorFrame = new SystemMonitorFrame(JMainFrame.this);
+                }
+                systemMonitorFrame.setVisible(true);
+            }
+        });
+        serviceMenu.add(monitorMenu);
+
         JMenuItem loggingMenu = new JMenuItem(CONSOLE_MENU_TEXT);
         loggingMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LAPTOP, ICON_SIZE));
         loggingMenu.addActionListener(new ActionListener() {
