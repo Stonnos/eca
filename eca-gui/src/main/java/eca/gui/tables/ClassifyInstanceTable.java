@@ -24,8 +24,11 @@ import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.Optional;
+import java.util.Random;
 
 import static eca.gui.service.ValidationService.isNumericOverflow;
 import static eca.gui.service.ValidationService.parseDate;
@@ -51,6 +54,7 @@ public class ClassifyInstanceTable extends JDataTableBase {
 
     private final DecimalFormat decimalFormat = NumericFormatFactory.getInstance();
     private final AttributeStatistics attributeStatistics;
+    private final Random random = new Random();
 
     public ClassifyInstanceTable(Instances data, int digits) {
         super(new ClassifyInstanceTableModel(data));
@@ -141,6 +145,37 @@ public class ClassifyInstanceTable extends JDataTableBase {
 
     public ClassifyInstanceTableModel getClassifyInstanceTableModel() {
         return (ClassifyInstanceTableModel) this.getModel();
+    }
+
+    public void fillRandomInstanceFromDataset() {
+        if (this.isEditing()) {
+            this.getCellEditor().stopCellEditing();
+        }
+        Instances data = data();
+        if (data.numInstances() == 0) {
+            return;
+        }
+        Instance randomInstance = data.instance(random.nextInt(data.numInstances()));
+        SimpleDateFormat dateFormat = new SimpleDateFormat(CONFIG_SERVICE.getApplicationConfig().getDateFormat());
+        for (int row = 0; row < this.getRowCount(); row++) {
+            int attrIndex = row >= data.classIndex() ? row + 1 : row;
+            Attribute attribute = data.attribute(attrIndex);
+            String formattedValue = formatInstanceValue(randomInstance, attribute, dateFormat);
+            this.setValueAt(formattedValue, row, ClassifyInstanceTableModel.INPUT_TEXT_COLUMN_INDEX);
+        }
+    }
+
+    private String formatInstanceValue(Instance instance, Attribute attribute, SimpleDateFormat dateFormat) {
+        if (instance.isMissing(attribute)) {
+            return null;
+        }
+        if (attribute.isNominal()) {
+            return instance.stringValue(attribute);
+        }
+        if (attribute.isDate()) {
+            return dateFormat.format(new Date((long) instance.value(attribute)));
+        }
+        return decimalFormat.format(instance.value(attribute));
     }
 
     /**
