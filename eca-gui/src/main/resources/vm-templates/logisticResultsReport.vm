@@ -7,6 +7,7 @@
 <body>
 #parse("evaluationResultsReport.vm")
 
+#if($logisticCoefficients)
 <center>
     <h6 style="margin: 15px; font-weight: bold;">Оценки коэффициентов модели</h6>
 </center>
@@ -25,5 +26,6 @@
         </tr>
     #end
 </table>
+#end
 </body>
 </html>

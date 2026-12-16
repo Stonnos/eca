@@ -105,7 +105,9 @@ public class EvaluationHtmlReportService extends AbstractEvaluationReportService
             populateClassifierInputOptions(context, report.getClassifier(), true);
             fillClassificationCosts(context, report);
             fillConfusionMatrix(context, report);
-            context.put(ROC_CURVE_IMAGE_PARAM, toAttachmentRecord(report.getRocCurveImage()));
+            if (report.getRocCurveImage() != null) {
+                context.put(ROC_CURVE_IMAGE_PARAM, toAttachmentRecord(report.getRocCurveImage()));
+            }
             internalFillContext(context, report);
             return context;
         }
@@ -171,7 +173,9 @@ public class EvaluationHtmlReportService extends AbstractEvaluationReportService
 
         @Override
         void internalFillContext(VelocityContext context, DecisionTreeReport report) throws Exception {
-            context.put(TREE_IMAGE_PARAM, toAttachmentRecord(report.getTreeImage()));
+            if (report.getTreeImage() != null) {
+                context.put(TREE_IMAGE_PARAM, toAttachmentRecord(report.getTreeImage()));
+            }
         }
     }
 
@@ -186,7 +190,9 @@ public class EvaluationHtmlReportService extends AbstractEvaluationReportService
 
         @Override
         void internalFillContext(VelocityContext context, NeuralNetworkReport report) throws Exception {
-            context.put(NETWORK_IMAGE_PARAM, toAttachmentRecord(report.getNetworkImage()));
+            if (report.getNetworkImage() != null) {
+                context.put(NETWORK_IMAGE_PARAM, toAttachmentRecord(report.getNetworkImage()));
+            }
         }
     }
 
@@ -204,8 +210,10 @@ public class EvaluationHtmlReportService extends AbstractEvaluationReportService
         }
 
         @Override
-        void internalFillContext(VelocityContext context, LogisticReport report) throws Exception {
-            context.put(LOGISTIC_COEFFICIENTS_PARAM, fillLogisticCoefficientsData(report));
+        void internalFillContext(VelocityContext context, LogisticReport report) {
+            if (report.getLogisticCoefficientsModel() != null) {
+                context.put(LOGISTIC_COEFFICIENTS_PARAM, fillLogisticCoefficientsData(report));
+            }
         }
 
         LogisticCoefficientsData fillLogisticCoefficientsData(LogisticReport report) {

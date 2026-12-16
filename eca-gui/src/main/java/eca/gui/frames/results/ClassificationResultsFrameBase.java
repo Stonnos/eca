@@ -50,6 +50,9 @@ import eca.trees.TreeVisualizer;
 import eca.util.Entry;
 import jiconfont.icons.font_awesome.FontAwesome;
 import jiconfont.swing.IconFontSwing;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import weka.classifiers.AbstractClassifier;
@@ -73,6 +76,7 @@ import java.util.stream.Collectors;
 
 import static eca.gui.ButtonUtils.createButton;
 import static eca.gui.GuiUtils.ICON_SIZE;
+import static eca.gui.GuiUtils.createPersistentCheckBoxMenuItem;
 import static eca.gui.GuiUtils.removeComponents;
 import static eca.gui.dictionary.KeyStrokes.REFERENCE_MENU_KEY_STROKE;
 import static eca.gui.dictionary.KeyStrokes.SAVE_FILE_MENU_KEY_STROKE;
@@ -110,6 +114,10 @@ public class ClassificationResultsFrameBase extends JFrame {
     private static final int CLASSIFY_INSTANCE_TAB_INDEX = 1;
     private static final int ROC_CURVE_TAB_INDEX = 2;
     private static final Dimension SAVE_RESULTS_BUTTON_DIMENSION = new Dimension(160, 25);
+    private static final Dimension REPORT_OPTIONS_BUTTON_DIMENSION = new Dimension(35, 25);
+    private static final String INCLUDE_MODEL_IN_REPORT_LABEL = "Визуализация модели";
+    private static final String INCLUDE_ROC_CURVE_IN_REPORT_LABEL = "ROC-кривые";
+    private static final String REPORT_OPTIONS_TOOLTIP_TEXT = "Настройки разделов отчета";
 
     private final Date creationDate = new Date();
     private final ReferenceWrapper<Classifier> classifier;
@@ -130,6 +138,11 @@ public class ClassificationResultsFrameBase extends JFrame {
     private AttributesStatisticsFrame attributesStatisticsFrame;
 
     private JMenuItem inputMenu;
+
+    private JMenuItem modelAttachmentItem;
+
+    private final EvaluationReportOptions reportOptions =
+            new EvaluationReportOptions(true, true);
 
     public ClassificationResultsFrameBase(JFrame parent,
                                           String title,
@@ -176,6 +189,9 @@ public class ClassificationResultsFrameBase extends JFrame {
     public void setEvaluationResultsComponents(List<ComponentModel> componentModels) {
         Objects.requireNonNull(componentModels, "Components isn't specified!");
         componentModels.forEach(componentModel -> pane.add(componentModel.getTitle(), componentModel.getComponent()));
+        if (modelAttachmentItem != null) {
+            modelAttachmentItem.setVisible(pane.getTabCount() > ATTACHMENT_TAB_INDEX);
+        }
     }
 
     private JTable createEvaluationStatisticsTable() {
@@ -258,10 +274,30 @@ public class ClassificationResultsFrameBase extends JFrame {
 
         JButton saveButton = createButton(SAVE_RESULTS_BUTTON_TEXT, SAVE_RESULTS_BUTTON_DIMENSION);
         saveButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FILE_O, ICON_SIZE));
-        resultPanel.add(saveButton, new GridBagConstraints(0, 3, 1, 1, 1, 0,
-                GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(5, 0, 5, 10), 0, 0));
-
         saveButton.addActionListener(new SaveReportListener());
+
+        JButton reportOptionsButton = new JButton(IconFontSwing.buildIcon(FontAwesome.COG, ICON_SIZE));
+        reportOptionsButton.setPreferredSize(REPORT_OPTIONS_BUTTON_DIMENSION);
+        reportOptionsButton.setMinimumSize(REPORT_OPTIONS_BUTTON_DIMENSION);
+        reportOptionsButton.setMargin(new Insets(0, 0, 0, 0));
+        reportOptionsButton.setToolTipText(REPORT_OPTIONS_TOOLTIP_TEXT);
+
+        JPopupMenu reportOptionsMenu = createReportOptionsMenu();
+        reportOptionsButton.addActionListener(e -> {
+            reportOptionsMenu.pack();
+            reportOptionsMenu.show(reportOptionsButton,
+                    reportOptionsButton.getWidth() - reportOptionsMenu.getPreferredSize().width,
+                    -reportOptionsMenu.getPreferredSize().height - 5);
+        });
+
+        JPanel reportButtonsPanel = new JPanel(new GridBagLayout());
+        reportButtonsPanel.add(saveButton, new GridBagConstraints(0, 0, 1, 1, 0, 0,
+                GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(0, 0, 0, 5), 0, 0));
+        reportButtonsPanel.add(reportOptionsButton, new GridBagConstraints(1, 0, 1, 1, 0, 0,
+                GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(0, 0, 0, 0), 0, 0));
+
+        resultPanel.add(reportButtonsPanel, new GridBagConstraints(0, 3, 1, 1, 1, 0,
+                GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(5, 0, 5, 10), 0, 0));
 
         rocCurvePanel = new ROCCurvePanel(new RocCurve(evaluation.getItem()), this, digits);
 
@@ -319,6 +355,32 @@ public class ClassificationResultsFrameBase extends JFrame {
         }
     }
 
+    private JPopupMenu createReportOptionsMenu() {
+        JPopupMenu popupMenu = new JPopupMenu();
+        JCheckBoxMenuItem rocItem =
+                createPersistentCheckBoxMenuItem(INCLUDE_ROC_CURVE_IN_REPORT_LABEL, reportOptions.isIncludeRocCurves());
+        rocItem.addActionListener(e -> reportOptions.setIncludeRocCurves(rocItem.isSelected()));
+        modelAttachmentItem = createPersistentCheckBoxMenuItem(INCLUDE_MODEL_IN_REPORT_LABEL,
+                reportOptions.isIncludeModelAttachment());
+        modelAttachmentItem.addActionListener(
+                e -> reportOptions.setIncludeModelAttachment(modelAttachmentItem.isSelected()));
+        modelAttachmentItem.setVisible(pane.getTabCount() > ATTACHMENT_TAB_INDEX);
+        popupMenu.add(rocItem);
+        popupMenu.add(modelAttachmentItem);
+        return popupMenu;
+    }
+
+    /**
+     * Evaluation report options.
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    private static class EvaluationReportOptions {
+        private boolean includeRocCurves;
+        private boolean includeModelAttachment;
+    }
+
     /**
      * Classifier input options info listener.
      */
@@ -357,7 +419,8 @@ public class ClassificationResultsFrameBase extends JFrame {
         @Override
         public void actionPerformed(ActionEvent e) {
             if (attributesStatisticsFrame == null) {
-                attributesStatisticsFrame = new AttributesStatisticsFrame(data, ClassificationResultsFrameBase.this, digits);
+                attributesStatisticsFrame =
+                        new AttributesStatisticsFrame(data, ClassificationResultsFrameBase.this, digits);
             }
             attributesStatisticsFrame.setVisible(true);
         }
@@ -456,7 +519,9 @@ public class ClassificationResultsFrameBase extends JFrame {
             report.setClassifier(classifier.getItem());
             report.setEvaluation(evaluation.getItem());
             report.setStatisticsMap(createStatisticsMap());
-            report.setRocCurveImage(new AttachmentImage(ROC_CURVES_TEXT, rocCurvePanel.createImage()));
+            if (reportOptions.isIncludeRocCurves()) {
+                report.setRocCurveImage(new AttachmentImage(ROC_CURVES_TEXT, rocCurvePanel.createImage()));
+            }
             return report;
         }
 
@@ -483,8 +548,10 @@ public class ClassificationResultsFrameBase extends JFrame {
             DecisionTreeReport decisionTreeReport = new DecisionTreeReport();
             JScrollPane scrollPane = (JScrollPane) pane.getComponent(ATTACHMENT_TAB_INDEX);
             TreeVisualizer treeVisualizer = (TreeVisualizer) scrollPane.getViewport().getView();
-            decisionTreeReport.setTreeImage(
-                    new AttachmentImage(pane.getTitleAt(ATTACHMENT_TAB_INDEX), treeVisualizer.getImage()));
+            if (reportOptions.isIncludeModelAttachment()) {
+                decisionTreeReport.setTreeImage(
+                        new AttachmentImage(pane.getTitleAt(ATTACHMENT_TAB_INDEX), treeVisualizer.getImage()));
+            }
             return decisionTreeReport;
         }
     }
@@ -503,8 +570,10 @@ public class ClassificationResultsFrameBase extends JFrame {
             NeuralNetworkReport neuralNetworkReport = new NeuralNetworkReport();
             JScrollPane scrollPane = (JScrollPane) pane.getComponent(ATTACHMENT_TAB_INDEX);
             NetworkVisualizer networkVisualizer = (NetworkVisualizer) scrollPane.getViewport().getView();
-            neuralNetworkReport.setNetworkImage(
-                    new AttachmentImage(pane.getTitleAt(ATTACHMENT_TAB_INDEX), networkVisualizer.getImage()));
+            if (reportOptions.isIncludeModelAttachment()) {
+                neuralNetworkReport.setNetworkImage(
+                        new AttachmentImage(pane.getTitleAt(ATTACHMENT_TAB_INDEX), networkVisualizer.getImage()));
+            }
             return neuralNetworkReport;
         }
     }
@@ -521,14 +590,16 @@ public class ClassificationResultsFrameBase extends JFrame {
         @Override
         LogisticReport internalPopulateReportData() {
             LogisticReport logisticReport = new LogisticReport();
-            JScrollPane scrollPane = (JScrollPane) pane.getComponent(ATTACHMENT_TAB_INDEX);
-            LogisticCoefficientsTable logisticCoefficientsTable =
-                    (LogisticCoefficientsTable) scrollPane.getViewport().getView();
-            LogisticCoefficientsModel logisticCoefficientsModel =
-                    new LogisticCoefficientsModel(pane.getTitleAt(ATTACHMENT_TAB_INDEX),
-                            logisticCoefficientsTable.getInstances(),
-                            logisticCoefficientsTable.getLogistic().coefficients());
-            logisticReport.setLogisticCoefficientsModel(logisticCoefficientsModel);
+            if (reportOptions.isIncludeModelAttachment()) {
+                JScrollPane scrollPane = (JScrollPane) pane.getComponent(ATTACHMENT_TAB_INDEX);
+                LogisticCoefficientsTable logisticCoefficientsTable =
+                        (LogisticCoefficientsTable) scrollPane.getViewport().getView();
+                LogisticCoefficientsModel logisticCoefficientsModel =
+                        new LogisticCoefficientsModel(pane.getTitleAt(ATTACHMENT_TAB_INDEX),
+                                logisticCoefficientsTable.getInstances(),
+                                logisticCoefficientsTable.getLogistic().coefficients());
+                logisticReport.setLogisticCoefficientsModel(logisticCoefficientsModel);
+            }
             return logisticReport;
         }
     }

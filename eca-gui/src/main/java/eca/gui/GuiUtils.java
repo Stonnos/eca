@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.util.Enumeration;
 import java.util.Optional;
@@ -121,5 +122,19 @@ public class GuiUtils {
     public static void showValidationErrorsDialog(Component parent, EcaResponse ecaResponse) {
         String body = getValidationErrorsMessageAsHtml(ecaResponse);
         JOptionPane.showMessageDialog(parent, new JLabel(body), null, JOptionPane.WARNING_MESSAGE);
+    }
+
+    public static JCheckBoxMenuItem createPersistentCheckBoxMenuItem(String text, boolean selected) {
+        return new JCheckBoxMenuItem(text, selected) {
+            @Override
+            protected void processMouseEvent(MouseEvent evt) {
+                if (evt.getID() == MouseEvent.MOUSE_RELEASED && contains(evt.getPoint())) {
+                    doClick();
+                    setArmed(true);
+                } else {
+                    super.processMouseEvent(evt);
+                }
+            }
+        };
     }
 }

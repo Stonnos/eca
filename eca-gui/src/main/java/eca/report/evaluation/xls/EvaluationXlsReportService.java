@@ -112,7 +112,9 @@ public class EvaluationXlsReportService extends AbstractEvaluationReportService 
 
     private void populateRocCurveImage(Workbook book) throws Exception {
         AttachmentImage rocCurveImage = getEvaluationReport().getRocCurveImage();
-        writeImage(book, (BufferedImage) rocCurveImage.getImage(), rocCurveImage.getTitle());
+        if (rocCurveImage != null) {
+            writeImage(book, (BufferedImage) rocCurveImage.getImage(), rocCurveImage.getTitle());
+        }
     }
 
     private void populateReportData(Workbook book) throws Exception {
@@ -400,7 +402,9 @@ public class EvaluationXlsReportService extends AbstractEvaluationReportService 
         @Override
         void populateReport(Workbook workbook, DecisionTreeReport report) throws Exception {
             AttachmentImage treeImage = report.getTreeImage();
-            writeImage(workbook, (BufferedImage) treeImage.getImage(), treeImage.getTitle());
+            if (treeImage != null) {
+                writeImage(workbook, (BufferedImage) treeImage.getImage(), treeImage.getTitle());
+            }
         }
     }
 
@@ -416,7 +420,9 @@ public class EvaluationXlsReportService extends AbstractEvaluationReportService 
         @Override
         void populateReport(Workbook workbook, NeuralNetworkReport report) throws Exception {
             AttachmentImage networkImage = report.getNetworkImage();
-            writeImage(workbook, (BufferedImage) networkImage.getImage(), networkImage.getTitle());
+            if (networkImage != null) {
+                writeImage(workbook, (BufferedImage) networkImage.getImage(), networkImage.getTitle());
+            }
         }
     }
 
@@ -434,9 +440,11 @@ public class EvaluationXlsReportService extends AbstractEvaluationReportService 
         }
 
         @Override
-        void populateReport(Workbook workbook, LogisticReport report) throws Exception {
-            Sheet sheet = workbook.createSheet(report.getLogisticCoefficientsModel().getTitle());
-            populateCoefficients(workbook, sheet, report);
+        void populateReport(Workbook workbook, LogisticReport report) {
+            if (report.getLogisticCoefficientsModel() != null) {
+                Sheet sheet = workbook.createSheet(report.getLogisticCoefficientsModel().getTitle());
+                populateCoefficients(workbook, sheet, report);
+            }
         }
 
         void populateCoefficients(Workbook book, Sheet sheet, LogisticReport report) {

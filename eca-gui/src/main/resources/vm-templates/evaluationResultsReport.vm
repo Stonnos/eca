@@ -76,10 +76,11 @@
         </tr>
     #end
 </table>
-
+#if($rocCurveImage)
 <figure class="attachment">
     <p><img src="data:image/png;base64,$rocCurveImage.base64String"></p>
 </figure>
 <div class="img-caption">Рисунок 1 $rocCurveImage.title</div>
+#end
 </body>
 </html>
