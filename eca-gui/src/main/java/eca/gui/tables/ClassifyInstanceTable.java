@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package eca.gui.tables;
 
 import eca.gui.GuiUtils;
@@ -51,9 +46,9 @@ public class ClassifyInstanceTable extends JDataTableBase {
     private static final String INVALID_ATTR_VALUE_ERROR_FORMAT = "Недопустимое значение атрибута '%s'";
     private static final String INTEGER_REGEX = "^[0-9]+$";
 
-    private static final IntegerDocument INTEGER_DOCUMENT = new IntegerDocument(INT_FIELD_LENGTH);
-    private static final DoubleDocument DOUBLE_DOCUMENT = new DoubleDocument(MAX_FIELD_LENGTH);
-    private static final LengthDocument LENGTH_DOCUMENT = new LengthDocument(MAX_FIELD_LENGTH);
+    private final IntegerDocument integerDocument = new IntegerDocument(INT_FIELD_LENGTH);
+    private final DoubleDocument doubleDocument = new DoubleDocument(MAX_FIELD_LENGTH);
+    private final LengthDocument lengthDocument = new LengthDocument(MAX_FIELD_LENGTH);
 
     private final DecimalFormat decimalFormat = NumericFormatFactory.getInstance();
     private final AttributeStatistics attributeStatistics;
@@ -185,18 +180,17 @@ public class ClassifyInstanceTable extends JDataTableBase {
         public Component getTableCellEditorComponent(JTable table, Object value,
                                                      boolean isSelected,
                                                      int row, int column) {
-            Component component = super.getTableCellEditorComponent(table, value, isSelected, row, column);
             Instances data = getClassifyInstanceTableModel().data();
             int i = row >= data.classIndex() ? row + 1 : row;
-            JTextField textField = (JTextField) component;
+            JTextField textField = (JTextField) getComponent();
             if (data.attribute(i).isDate()) {
-                textField.setDocument(LENGTH_DOCUMENT);
+                textField.setDocument(lengthDocument);
             } else if (data.attribute(i).isNumeric()) {
-                textField.setDocument(DOUBLE_DOCUMENT);
+                textField.setDocument(doubleDocument);
             } else {
-                textField.setDocument(INTEGER_DOCUMENT);
+                textField.setDocument(integerDocument);
             }
-            return component;
+            return super.getTableCellEditorComponent(table, value, isSelected, row, column);
         }
     }
 
