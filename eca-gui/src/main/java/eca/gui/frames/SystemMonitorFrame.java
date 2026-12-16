@@ -44,8 +44,8 @@ public class SystemMonitorFrame extends JFrame {
     private static final int UPDATE_INTERVAL_MS = 2000;
     private static final int BYTES_IN_MB = 1024 * 1024;
     private static final int PERCENT_MULTIPLIER = 100;
-    private static final double WARNING_THRESHOLD = 0.05;
-    private static final double CRITICAL_THRESHOLD = 0.05;
+    private static final double WARNING_THRESHOLD = 0.75;
+    private static final double CRITICAL_THRESHOLD = 0.85;
 
     private static final Color WARNING_COLOR = new Color(240, 173, 78);
     private static final Color CRITICAL_COLOR = new Color(217, 83, 79);
