@@ -559,9 +559,7 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
         double midY = (p.y2() + child.y1()) / 2.0;
 
         // Alternate vertical offset for adjacent branches in large trees to prevent label overlap
-        double verticalOffset = isLargeTree(tree.root)
-                ? ((index % 2 == 0) ? -textHeight * 0.45 : textHeight * 0.45)
-                : 0.0;
+        double verticalOffset = (index % 2 == 0) ? -textHeight * 0.45 : textHeight * 0.45;
 
         double drawX = midX - textWidth / 2.0;
         double drawY = midY + verticalOffset + (fm.getAscent() - fm.getDescent()) / 2.0;
