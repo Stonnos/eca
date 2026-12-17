@@ -55,6 +55,10 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
 
     private static final String VM_TEMPLATES_DECISION_TREE_NODE_VM = "vm-templates/optionsTable.vm";
 
+    private static final int LARGE_TREE_LEAVES_THRESHOLD = 16;
+    private static final double LARGE_TREE_HORIZONTAL_GAP = 70.0d;
+    private static final double LARGE_TREE_LEVEL_MULTIPLIER = 4.5d;
+    private static final int RULE_LABEL_PADDING = 2;
     private static final double NODE_MIN_SIZE = 15;
     private static final double NODE_MAX_SIZE = 100;
     private static final int MIN_STROKE = 1;
@@ -240,15 +244,10 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
         this.setComponentPopupMenu(popMenu);
     }
 
-    private void resizeTree() {
-        screenWidth = MIN_SCREEN_WIDTH;
-        stepBetweenLevels = nodeHeight * RESIZE_COEFFICIENT;
-        computeCoordinates(tree.root);
-        setDimension();
-        getRootPane().repaint();
-    }
-
     private void drawTree(Graphics2D g2d) {
+        // Enable antialiasing for smooth diagonal lines and crisp text
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         for (NodeDescriptor p : treeNodes) {
             p.paint(g2d);
             if (!p.isLeaf()) {
@@ -276,7 +275,48 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
         return p.x2() + i * RESIZE_COEFFICIENT * nodeWidth + (i - 1) * nodeHeight;
     }
 
-    private void computeCoordinates(TreeNode x) {
+    private void resizeTree() {
+        screenWidth = MIN_SCREEN_WIDTH;
+        boolean isLarge = isLargeTree(tree.root);
+        stepBetweenLevels = isLarge
+                ? Math.max(nodeHeight * LARGE_TREE_LEVEL_MULTIPLIER, 90.0d)
+                : nodeHeight * RESIZE_COEFFICIENT;
+        computeCoordinates(tree.root);
+        setDimension();
+        if (getRootPane() != null) {
+            getRootPane().repaint();
+        }
+    }
+
+    private void computeCoordinates(TreeNode rootNode) {
+        if (isLargeTree(rootNode)) {
+            double[] nextLeafX = {MIN_SCREEN_WIDTH};
+            computeCompactCoordinates(rootNode, nextLeafX);
+            screenWidth = Math.max(MIN_SCREEN_WIDTH, nextLeafX[0] - LARGE_TREE_HORIZONTAL_GAP);
+        } else {
+            computeLegacyCoordinates(rootNode);
+        }
+    }
+
+    private void computeCompactCoordinates(TreeNode x, double[] nextLeafX) {
+        NodeDescriptor desc = treeNodes.get(x.index());
+        double y = x.getDepth() * stepBetweenLevels;
+
+        if (x.isLeaf()) {
+            desc.setRect(nextLeafX[0], y, nodeWidth, nodeHeight);
+            nextLeafX[0] += nodeWidth + LARGE_TREE_HORIZONTAL_GAP;
+        } else {
+            for (TreeNode child : x.children()) {
+                computeCompactCoordinates(child, nextLeafX);
+            }
+            NodeDescriptor firstChild = treeNodes.get(x.getChild(0).index());
+            NodeDescriptor lastChild = treeNodes.get(x.lastChild().index());
+            double centerX = (firstChild.x1() + lastChild.x1()) / 2.0;
+            desc.setRect(centerX, y, nodeWidth, nodeHeight);
+        }
+    }
+
+    private void computeLegacyCoordinates(TreeNode x) {
         if (x.isLeaf()) {
             NodeDescriptor p = treeNodes.get(x.index());
             p.setRect(screenWidth, x.getDepth() * stepBetweenLevels,
@@ -285,7 +325,7 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
             TreeNode left = x.getChild(0);
             TreeNode right = x.lastChild();
             for (TreeNode child : x.children()) {
-                computeCoordinates(child);
+                computeLegacyCoordinates(child);
             }
             for (int i = 1; i < x.childrenNum(); i++) {
                 shiftTree(x.getChild(i), i);
@@ -296,6 +336,21 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
             root.setRect((l.x1() + r.x1()) / 2, x.getDepth() * stepBetweenLevels,
                     nodeWidth, nodeHeight);
         }
+    }
+
+    private boolean isLargeTree(TreeNode rootNode) {
+        return countLeaves(rootNode) >= LARGE_TREE_LEAVES_THRESHOLD;
+    }
+
+    private int countLeaves(TreeNode node) {
+        if (node.isLeaf()) {
+            return 1;
+        }
+        int leaves = 0;
+        for (TreeNode child : node.children()) {
+            leaves += countLeaves(child);
+        }
+        return leaves;
     }
 
     /**
@@ -488,18 +543,42 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
         g.setStroke(linkStroke);
         double x = p.x1() + index * (p.width() / (p.childrenNum() - 1));
         g.draw(new Line2D.Double(x, p.y2(), child.centerX(), child.y1()));
-        double xt;
-        if (x < child.centerX()) {
-            xt = (x + child.centerX()) / 2.0;
-        } else {
-            xt = child.x1();
-        }
-        double yt = (p.y2() + child.y1()) / 2.0;
-        g.setColor(ruleColor);
-        g.setFont(ruleFont);
+
         AbstractRule rule = p.getRule();
-        g.drawString(rule instanceof NumericRule ? ((NumericRule) rule).rule(index, decimalFormat) : rule.rule(index),
-                (float) xt, (float) yt);
+        String ruleText = rule instanceof NumericRule
+                ? ((NumericRule) rule).rule(index, decimalFormat)
+                : rule.rule(index);
+
+        g.setFont(ruleFont);
+        FontMetrics fm = g.getFontMetrics();
+        int textWidth = fm.stringWidth(ruleText);
+        int textHeight = fm.getHeight();
+
+        // Midpoint of the link segment
+        double midX = (x + child.centerX()) / 2.0;
+        double midY = (p.y2() + child.y1()) / 2.0;
+
+        // Alternate vertical offset for adjacent branches in large trees to prevent label overlap
+        double verticalOffset = isLargeTree(tree.root)
+                ? ((index % 2 == 0) ? -textHeight * 0.45 : textHeight * 0.45)
+                : 0.0;
+
+        double drawX = midX - textWidth / 2.0;
+        double drawY = midY + verticalOffset + (fm.getAscent() - fm.getDescent()) / 2.0;
+
+        // Draw background plate matching panel background so the link line does not cross out the text
+        Color bgColor = getBackground() != null ? getBackground() : Color.WHITE;
+        g.setColor(bgColor);
+        g.fill(new Rectangle2D.Double(
+                drawX - RULE_LABEL_PADDING,
+                drawY - fm.getAscent() - RULE_LABEL_PADDING,
+                textWidth + RULE_LABEL_PADDING * 2,
+                textHeight + RULE_LABEL_PADDING * 2
+        ));
+
+        // Draw the rule label text
+        g.setColor(ruleColor);
+        g.drawString(ruleText, (float) drawX, (float) drawY);
     }
 
     /**
