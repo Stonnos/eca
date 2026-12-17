@@ -7,7 +7,6 @@ package eca.neural;
 
 import eca.buffer.ImageCopier;
 import eca.config.ConfigurationService;
-import eca.config.IconType;
 import eca.config.VelocityConfigService;
 import eca.config.registry.SingletonRegistry;
 import eca.gui.ButtonUtils;
@@ -66,6 +65,10 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
     private static final String NEURON_OPTIONS_TABLE_VM = "vm-templates/optionsTable.vm";
     private static final String NETWORK_MODEL_VM = "vm-templates/neuralNetworkModel.vm";
 
+    private static final int LARGE_NETWORK_LAYER_THRESHOLD = 12;
+    private static final double LARGE_NET_NODES_GAP_COEFFICIENT = 1.1d;
+    private static final double LARGE_NET_LEVELS_GAP_COEFFICIENT = 10.0d;
+    private static final int ARROW_LABEL_PADDING = 15;
     private static final double NEURON_MIN_SIZE = 20;
     private static final double NEURON_MAX_SIZE = 80;
     private static final int NEURON_INFO_PREFERRED_WIDTH = 350;
@@ -178,6 +181,10 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
     }
 
     private void drawNetwork(Graphics2D g2d) {
+        // Enable antialiasing for smooth circles, diagonal links, and crisp text
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
         Enumeration<Attribute> attr = neuralNetwork.getData().enumerateAttributes();
         for (Neuron n : neuralNetwork.getMultilayerPerceptron().inLayerNeurons) {
             drawInArrow(g2d, nodes.get(n.index()), attr.nextElement().name());
@@ -187,13 +194,77 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
         for (Neuron n : neuralNetwork.getMultilayerPerceptron().outLayerNeurons) {
             drawOutArrow(g2d, nodes.get(n.index()), values.nextElement().toString());
         }
-
+        // Use semi-transparent links for large dense networks to reduce visual clutter
+        Composite originalComposite = g2d.getComposite();
+        if (isLargeNetwork()) {
+            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
+        }
         for (NeuronNode n : nodes) {
             for (Iterator<NeuralLink> i = n.neuron().outLinks(); i.hasNext(); ) {
                 drawLink(g2d, i.next());
             }
+        }
+        g2d.setComposite(originalComposite);
+        // Paint neurons on top of all links
+        for (NeuronNode n : nodes) {
             n.paint(g2d);
         }
+    }
+
+    private boolean isLargeNetwork() {
+        int maxLayer = Integer.max(
+                Integer.max(neuralNetwork.getMultilayerPerceptron().inLayerNeurons.length,
+                        neuralNetwork.getMultilayerPerceptron().outLayerNeurons.length),
+                maxHiddenLayerSize()
+        );
+        return maxLayer >= LARGE_NETWORK_LAYER_THRESHOLD;
+    }
+
+    private void calculateSteps() {
+        if (isLargeNetwork()) {
+            // More compact vertical spacing and wider horizontal gap for dense layers
+            this.stepBetweenNodes = neuronDiam * LARGE_NET_NODES_GAP_COEFFICIENT;
+            this.stepBetweenLevels = Math.max(neuronDiam * LARGE_NET_LEVELS_GAP_COEFFICIENT, 180.0d);
+        } else {
+            // Original spacing for small networks
+            this.stepBetweenNodes = neuronDiam * STEP_BETWEEN_NODES_COEFFICIENT;
+            this.stepBetweenLevels = neuronDiam * STEP_BETWEEN_LEVEL_COEFFICIENT;
+        }
+    }
+
+    private void resizeNetwork() {
+        this.calculateSteps();
+        this.setDimension();
+        this.computeCoordinates();
+        if (getRootPane() != null) {
+            this.getRootPane().repaint();
+        }
+    }
+
+    private double screenWidth() {
+        int layers = neuralNetwork.getMultilayerPerceptron().layersNum();
+        double arrowsMargin = stepBetweenLevels + ARROW_LABEL_PADDING * 2;
+        double margin = isLargeNetwork() ? arrowsMargin : SCREEN_WIDTH_MARGIN;
+        return layers * neuronDiam + (layers - 1) * stepBetweenLevels + margin;
+    }
+
+    private double screenHeight() {
+        int max = Integer.max(Integer.max(neuralNetwork.getMultilayerPerceptron().inLayerNeurons.length,
+                        neuralNetwork.getMultilayerPerceptron().outLayerNeurons.length),
+                maxHiddenLayerSize());
+        double margin = isLargeNetwork() ? 80.0d : SCREEN_HEIGHT_MARGIN;
+        return max * neuronDiam + (max - 1) * stepBetweenNodes + margin;
+    }
+
+    private double startY(int size) {
+        double length = size * neuronDiam + (size - 1) * stepBetweenNodes;
+        return (screenHeight() - length) / 2.0;
+    }
+
+    private double startX() {
+        int layers = neuralNetwork.getMultilayerPerceptron().layersNum();
+        double length = layers * neuronDiam + (layers - 1) * stepBetweenLevels;
+        return (screenWidth() - length) / 2.0;
     }
 
     private void createPopupMenu() {
@@ -588,30 +659,6 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
             paintString(g);
         }
 
-    } //End of class NeuronNode
-
-    private void calculateSteps() {
-        this.stepBetweenNodes = neuronDiam * STEP_BETWEEN_NODES_COEFFICIENT;
-        this.stepBetweenLevels = neuronDiam * STEP_BETWEEN_LEVEL_COEFFICIENT;
-    }
-
-    private void resizeNetwork() {
-        this.calculateSteps();
-        this.setDimension();
-        this.computeCoordinates();
-        this.getRootPane().repaint();
-    }
-
-    private double screenWidth() {
-        return neuralNetwork.getMultilayerPerceptron().layersNum() * (stepBetweenLevels + 1 + neuronDiam) +
-                SCREEN_WIDTH_MARGIN;
-    }
-
-    private double screenHeight() {
-        int max = Integer.max(Integer.max(neuralNetwork.getMultilayerPerceptron().inLayerNeurons.length,
-                neuralNetwork.getMultilayerPerceptron().outLayerNeurons.length),
-                maxHiddenLayerSize());
-        return max * (stepBetweenNodes + 1 + neuronDiam) + SCREEN_HEIGHT_MARGIN;
     }
 
     private int maxHiddenLayerSize() {
@@ -620,17 +667,6 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
             max = Integer.max(max, layer.length);
         }
         return max;
-    }
-
-    private double startY(int size) {
-        double length = size * neuronDiam + (size - 1) * stepBetweenNodes;
-        return (this.getMaximumSize().height - length) / 2.0;
-    }
-
-    private double startX() {
-        double length = neuralNetwork.getMultilayerPerceptron().layersNum() * neuronDiam
-                + (neuralNetwork.getMultilayerPerceptron().layersNum() - 1) * stepBetweenLevels;
-        return (this.getMaximumSize().width - length) / 2.0;
     }
 
     private void computeCoordinates() {
@@ -721,17 +757,28 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
 
     private void drawOutArrow(Graphics2D g, NeuronNode u, String value) {
         g.setColor(Color.BLACK);
-        Line2D.Double arrow = new Line2D.Double(u.x2(), u.centerY(), u.x2() + stepBetweenLevels / 2, u.centerY());
+        double arrowEndX = u.x2() + stepBetweenLevels / 2.0;
+        Line2D.Double arrow = new Line2D.Double(u.x2(), u.centerY(), arrowEndX, u.centerY());
         g.draw(arrow);
+
         Path2D.Double path = new Path2D.Double();
         path.moveTo(arrow.getX2(), arrow.getY2());
-        path.lineTo(arrow.getX2() - stepBetweenLevels / 10, arrow.getY2() - neuronDiam / 5);
-        path.lineTo(arrow.getX2() - stepBetweenLevels / 10, arrow.getY2() + neuronDiam / 5);
+        path.lineTo(arrow.getX2() - stepBetweenLevels / 10.0, arrow.getY2() - neuronDiam / 5.0);
+        path.lineTo(arrow.getX2() - stepBetweenLevels / 10.0, arrow.getY2() + neuronDiam / 5.0);
         path.closePath();
         g.fill(path);
+
         g.setColor(classColor);
         g.setFont(attrFont);
-        g.drawString(value, (float) ((arrow.getX1() + arrow.getX2()) / 2.0), (float) (u.y1() - 5.0));
+        if (isLargeNetwork()) {
+            // Place class label to the right of the arrow tip
+            FontMetrics fm = g.getFontMetrics();
+            float textX = (float) (arrowEndX + 6.0);
+            float textY = (float) (u.centerY() + (fm.getAscent() - fm.getDescent()) / 2.0);
+            g.drawString(value, textX, textY);
+        } else {
+            g.drawString(value, (float) ((arrow.getX1() + arrow.getX2()) / 2.0), (float) (u.y1() - 5.0));
+        }
     }
 
     /**
