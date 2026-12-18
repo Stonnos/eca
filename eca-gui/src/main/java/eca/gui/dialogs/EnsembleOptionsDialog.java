@@ -354,7 +354,7 @@ public class EnsembleOptionsDialog extends ClassifierOptionsDialogBase<AbstractH
                 ((HeterogeneousClassifier) classifier()).setSamplingMethod(SamplingMethod.RANDOM_BAGGING);
             }
         });
-        initialRadioButton.setSelected(true);
+        baggingRadioButton.setSelected(true);
 
         samplePanel.add(initialRadioButton, new GridBagConstraints(0, 0, 1, 1, 1, 1,
                 GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 10, 5, 0), 0, 0));

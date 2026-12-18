@@ -41,6 +41,7 @@ import eca.dictionary.EnsemblesNamesDictionary;
 import eca.ensemble.AbstractHeterogeneousClassifier;
 import eca.ensemble.AdaBoostClassifier;
 import eca.ensemble.CVIterativeBuilder;
+import eca.ensemble.ClassifiersSet;
 import eca.ensemble.EnsembleUtils;
 import eca.ensemble.HeterogeneousClassifier;
 import eca.ensemble.Iterable;
@@ -1090,6 +1091,11 @@ public class JMainFrame extends JFrame {
                         StackingOptionsDialog frame =
                                 new StackingOptionsDialog(JMainFrame.this, EnsemblesNamesDictionary.STACKING,
                                         stackingClassifier, dataBuilder.getResult().getData(), maximumFractionDigits);
+                        ClassifiersSet classifiers = new ClassifiersSet();
+                        classifiers.addClassifier(new CART());
+                        classifiers.addClassifier(new Logistic());
+                        frame.addClassifiers(classifiers);
+                        frame.setMetaClassifier(ClassifiersNamesDictionary.LOGISTIC);
                         executeSimpleBuilding(frame, dataBuilder.getResult());
                     });
                 })
@@ -1586,6 +1592,10 @@ public class JMainFrame extends JFrame {
                 heterogeneousClassifier.setSeed(seed);
                 EnsembleOptionsDialog frame = new EnsembleOptionsDialog(JMainFrame.this,
                         title, heterogeneousClassifier, dataBuilder.getResult().getData(), maximumFractionDigits);
+                ClassifiersSet classifiers = new ClassifiersSet();
+                classifiers.addClassifier(new CART());
+                classifiers.addClassifier(new Logistic());
+                frame.addClassifiers(classifiers);
                 frame.setSampleEnabled(sample);
                 executeIterativeBuilding(frame, dataBuilder.getResult());
             });
