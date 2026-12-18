@@ -60,10 +60,6 @@ public class ApplicationConfig {
      */
     private Integer maxThreads;
     /**
-     * AUC threshold value for significant attributes selection.
-     */
-    private Double aucThresholdValue;
-    /**
      * Date format for date attributes
      */
     private String dateFormat;
