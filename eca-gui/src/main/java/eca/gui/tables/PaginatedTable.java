@@ -1,8 +1,8 @@
 package eca.gui.tables;
 
 import eca.gui.Cleanable;
+import eca.gui.CrispFontIcon;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,20 +44,20 @@ public class PaginatedTable extends JPanel implements Cleanable {
         paneNumberLabel = new JLabel();
         paneNumberLabel.setFont(paneNumberLabel.getFont().deriveFont(Font.BOLD));
         prevPageButton = new JButton();
-        prevPageButton.setIcon(IconFontSwing.buildIcon(FontAwesome.BACKWARD, ICON_SIZE));
+        prevPageButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.BACKWARD, ICON_SIZE));
         prevPageButton.setToolTipText(PREV_PAGE_TOOLTIP_TEXT);
 
 
         firstPageButton = new JButton();
-        firstPageButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FAST_BACKWARD, ICON_SIZE));
+        firstPageButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.FAST_BACKWARD, ICON_SIZE));
         firstPageButton.setToolTipText(FIRST_PAGE_TOOLTIP_TEXT);
 
         nextPageButton = new JButton();
-        nextPageButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FORWARD, ICON_SIZE));
+        nextPageButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.FORWARD, ICON_SIZE));
         nextPageButton.setToolTipText(NEXT_PAGE_TOOLTIP_TEXT);
 
         lastPageButton = new JButton();
-        lastPageButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FAST_FORWARD, ICON_SIZE));
+        lastPageButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.FAST_FORWARD, ICON_SIZE));
         lastPageButton.setToolTipText(LAST_PAGE_TOOLTIP_TEXT);
 
         prevPageButton.addActionListener(event -> {

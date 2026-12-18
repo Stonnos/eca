@@ -1,9 +1,9 @@
 package eca.gui.frames;
 
 import com.sun.management.OperatingSystemMXBean;
+import eca.gui.CrispFontIcon;
 import eca.gui.PanelBorderUtils;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 
 import javax.swing.*;
 import java.awt.*;
@@ -128,7 +128,7 @@ public class SystemMonitorFrame extends JFrame {
 
         // GC Button
         JButton gcButton = createButton(GC_BUTTON_TEXT);
-        gcButton.setIcon(IconFontSwing.buildIcon(FontAwesome.TRASH_O, ICON_SIZE));
+        gcButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.TRASH_O, ICON_SIZE));
         gcButton.addActionListener(e -> {
             System.gc();
             updateMetrics();

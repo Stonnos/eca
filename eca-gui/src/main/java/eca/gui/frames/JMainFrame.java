@@ -51,6 +51,7 @@ import eca.ensemble.StackingClassifier;
 import eca.ensemble.forests.ExtraTreesClassifier;
 import eca.ensemble.forests.RandomForests;
 import eca.gui.ConsoleTextArea;
+import eca.gui.CrispFontIcon;
 import eca.gui.EvaluationResultsHistoryModel;
 import eca.gui.PanelBorderUtils;
 import eca.gui.actions.AbstractCallback;
@@ -119,7 +120,6 @@ import eca.trees.ID3;
 import eca.trees.J48;
 import eca.util.Utils;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import weka.classifiers.AbstractClassifier;
@@ -506,9 +506,9 @@ public class JMainFrame extends JFrame {
         void createPopMenu() {
             JPopupMenu popMenu = new JPopupMenu();
             JMenuItem nameMenu = new JMenuItem(DATA_CHANGE_NAME_MENU_TEXT);
-            nameMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
+            nameMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
             JMenuItem colorMenu = new JMenuItem(CHOOSE_COLOR_MENU_TEXT);
-            colorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PAINT_BRUSH, ICON_SIZE, Color.RED));
+            colorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PAINT_BRUSH, ICON_SIZE, Color.RED));
             nameMenu.addActionListener(e -> {
                 String newRelationName = (String) JOptionPane.showInputDialog(DataInternalFrame.this,
                         DATA_NAME_TEXT, NEW_DATA_NAME_TEXT, JOptionPane.INFORMATION_MESSAGE, null,
@@ -943,7 +943,7 @@ public class JMainFrame extends JFrame {
         algorithmsMenu.add(ensembleMenu);
 
         JMenu treesMenu = new JMenu(DECISION_TREES_MENU_TEXT);
-        treesMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.SITEMAP, ICON_SIZE, DECISION_TREE_ICON_COLOR));
+        treesMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.SITEMAP, ICON_SIZE, DECISION_TREE_ICON_COLOR));
         classifiersMenu.add(treesMenu);
         JMenuItem id3Item = new JMenuItem(ClassifiersNamesDictionary.ID3);
         JMenuItem c45Item = new JMenuItem(ClassifiersNamesDictionary.C45);
@@ -976,7 +976,7 @@ public class JMainFrame extends JFrame {
         treesMenu.add(j48Item);
 
         JMenuItem logisticItem = new JMenuItem(ClassifiersNamesDictionary.LOGISTIC);
-        logisticItem.setIcon(IconFontSwing.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
+        logisticItem.setIcon(CrispFontIcon.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
         classifiersMenu.add(logisticItem);
         logisticItem.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
@@ -990,7 +990,7 @@ public class JMainFrame extends JFrame {
         );
 
         JMenuItem mlpItem = new JMenuItem(ClassifiersNamesDictionary.NEURAL_NETWORK);
-        mlpItem.setIcon(IconFontSwing.buildIcon(FontAwesome.SHARE_ALT, ICON_SIZE, Color.BLUE));
+        mlpItem.setIcon(CrispFontIcon.buildIcon(FontAwesome.SHARE_ALT, ICON_SIZE, Color.BLUE));
         classifiersMenu.add(mlpItem);
         mlpItem.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
@@ -1238,7 +1238,7 @@ public class JMainFrame extends JFrame {
 
     private void fillStatisticsMenu(JMenu statisticsMenu) {
         JMenuItem attrStatisticsMenu = new JMenuItem(ATTRIBUTES_STATISTICS_MENU_TEXT);
-        attrStatisticsMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
+        attrStatisticsMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
         attrStatisticsMenu.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
                     final DataBuilder dataBuilder = new DataBuilder();
@@ -1273,11 +1273,11 @@ public class JMainFrame extends JFrame {
 
     private void fillServiceMenu(JMenu serviceMenu) {
         JMenuItem historyMenu = new JMenuItem(CLASSIFIERS_HISTORY_MENU_TEXT);
-        historyMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.HISTORY, ICON_SIZE));
+        historyMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.HISTORY, ICON_SIZE));
         historyMenu.addActionListener(e -> resultHistoryFrame.setVisible(true));
 
         JMenuItem backgroundTasksMenu = new JMenuItem(BACKGROUND_TASKS_MENU_TEXT);
-        backgroundTasksMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LIST, ICON_SIZE, Color.BLUE));
+        backgroundTasksMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LIST, ICON_SIZE, Color.BLUE));
         backgroundTasksMenu.addActionListener(e -> backgroundTasksManager.show());
 
         JMenu ecaServiceMenu = new JMenu(ECA_SERVICE_MENU_TEXT);
@@ -1285,13 +1285,13 @@ public class JMainFrame extends JFrame {
         disabledMenuElementList.add(ecaServiceMenu);
 
         JMenuItem experimentRequestMenu = new JMenuItem(EXPERIMENT_REQUEST_MENU_TEXT);
-        experimentRequestMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.GAVEL, ICON_SIZE));
+        experimentRequestMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.GAVEL, ICON_SIZE));
         experimentRequestMenu.addActionListener(experimentRequestActionListener());
         JMenuItem optimalClassifierMenu = new JMenuItem(OPTIMAL_CLASSIFIER_MENU_TEXT);
         optimalClassifierMenu.addActionListener(optimalClassifierActionListener());
 
         JMenuItem ecaServiceTracksMenu = new JMenuItem(ECA_SERVICE_TRACKS_MENU_TEXT);
-        ecaServiceTracksMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LIST_UL, ICON_SIZE));
+        ecaServiceTracksMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LIST_UL, ICON_SIZE));
         ecaServiceTracksMenu.addActionListener(event -> ecaServiceTrackFrame.setVisible(true));
 
         ecaServiceMenu.add(experimentRequestMenu);
@@ -1302,7 +1302,7 @@ public class JMainFrame extends JFrame {
         serviceMenu.add(ecaServiceMenu);
 
         JMenuItem monitorMenu = new JMenuItem("Мониторинг ресурсов");
-        monitorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TACHOMETER, ICON_SIZE));
+        monitorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TACHOMETER, ICON_SIZE));
         monitorMenu.addActionListener(new ActionListener() {
 
             SystemMonitorFrame systemMonitorFrame;
@@ -1318,7 +1318,7 @@ public class JMainFrame extends JFrame {
         serviceMenu.add(monitorMenu);
 
         JMenuItem loggingMenu = new JMenuItem(CONSOLE_MENU_TEXT);
-        loggingMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LAPTOP, ICON_SIZE));
+        loggingMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LAPTOP, ICON_SIZE));
         loggingMenu.addActionListener(new ActionListener() {
 
             ConsoleFrame consoleFrame = new ConsoleFrame(JMainFrame.this,
@@ -1423,13 +1423,13 @@ public class JMainFrame extends JFrame {
 
     private void fillFileMenu(JMenu fileMenu) {
         JMenuItem openFileMenu = new JMenuItem(OPEN_FILE_MENU_TEXT);
-        openFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FOLDER_OPEN, ICON_SIZE, Color.ORANGE));
+        openFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FOLDER_OPEN, ICON_SIZE, Color.ORANGE));
         openFileMenu.setAccelerator(KeyStroke.getKeyStroke(OPEN_FILE_MENU_KEY_STROKE));
         openFileMenu.addActionListener(openFileActionListener());
         fileMenu.add(openFileMenu);
 
         JMenuItem saveFileMenu = new JMenuItem(SAVE_FILE_MENU_TEXT);
-        saveFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         disabledMenuElementList.add(saveFileMenu);
         saveFileMenu.setAccelerator(KeyStroke.getKeyStroke(SAVE_FILE_MENU_KEY_STROKE));
         fileMenu.add(saveFileMenu);
@@ -1437,13 +1437,13 @@ public class JMainFrame extends JFrame {
 
         JMenuItem dbMenu = new JMenuItem(DB_CONNECTION_MENU_TEXT);
         dbMenu.setAccelerator(KeyStroke.getKeyStroke(OPEN_DB_MENU_KEY_STROKE));
-        dbMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.DATABASE, ICON_SIZE, DATABASE_ICON_COLOR));
+        dbMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.DATABASE, ICON_SIZE, DATABASE_ICON_COLOR));
         fileMenu.addSeparator();
         fileMenu.add(dbMenu);
         dbMenu.addActionListener(dbConnectionActionListener());
 
         JMenuItem dbSaverMenu = new JMenuItem(DB_SAVE_MENU_TEXT);
-        dbSaverMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        dbSaverMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         dbSaverMenu.setAccelerator(KeyStroke.getKeyStroke(SAVE_DB_MENU_KEY_STROKE));
         disabledMenuElementList.add(dbSaverMenu);
         dbSaverMenu.addActionListener(dbSaverActionListener());
@@ -1451,43 +1451,43 @@ public class JMainFrame extends JFrame {
 
         JMenuItem urlMenu = new JMenuItem(LOAD_DATA_FROM_NET_MENU_TEXT);
         urlMenu.setAccelerator(KeyStroke.getKeyStroke(URL_MENU_KEY_STROKE));
-        urlMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        urlMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.addSeparator();
         fileMenu.add(urlMenu);
         urlMenu.addActionListener(urlLoaderActionListener());
 
         JMenuItem loadModelMenu = new JMenuItem(LOAD_MODEL_MENU_TEXT);
         loadModelMenu.setAccelerator(KeyStroke.getKeyStroke(LOAD_MODEL_KEY_STROKE));
-        loadModelMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
+        loadModelMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(loadModelMenu);
         loadModelMenu.addActionListener(loadModelActionListener());
 
         JMenuItem loadModelLinkMenu = new JMenuItem(LOAD_CLASSIFIER_MODEL_LINK_TEXT);
-        loadModelLinkMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        loadModelLinkMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.add(loadModelLinkMenu);
         loadModelLinkMenu.addActionListener(loadClassifierFromUrlActionListener());
 
         JMenuItem loadExperimentFromFileMenu = new JMenuItem(LOAD_EXPERIMENT_FROM_FILE_MENU_TEXT);
-        loadExperimentFromFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
+        loadExperimentFromFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(loadExperimentFromFileMenu);
         loadExperimentFromFileMenu.addActionListener(loadExperimentFromFileActionListener());
 
         JMenuItem loadExperimentFromUrlMenu = new JMenuItem(LOAD_EXPERIMENT_FORM_NET_TEXT);
-        loadExperimentFromUrlMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        loadExperimentFromUrlMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.add(loadExperimentFromUrlMenu);
         loadExperimentFromUrlMenu.addActionListener(loadExperimentFromUrlActionListener());
 
         JMenuItem generatorMenu = new JMenuItem(DATA_GENERATION_MENU_TEXT);
-        generatorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.CUBES, ICON_SIZE));
+        generatorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.CUBES, ICON_SIZE));
         generatorMenu.setAccelerator(KeyStroke.getKeyStroke(DATA_GENERATOR_KEY_STROKE));
         fileMenu.addSeparator();
         fileMenu.add(generatorMenu);
         generatorMenu.addActionListener(dataGeneratorActionListener());
 
         JMenuItem exitMenu = new JMenuItem(EXIT_MENU_TEXT);
-        exitMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.SIGN_OUT, ICON_SIZE));
+        exitMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.SIGN_OUT, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(exitMenu);
         exitMenu.addActionListener(e -> JMainFrame.this.closeWindow());

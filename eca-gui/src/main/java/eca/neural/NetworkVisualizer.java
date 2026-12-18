@@ -11,6 +11,7 @@ import eca.config.VelocityConfigService;
 import eca.config.registry.SingletonRegistry;
 import eca.gui.ButtonUtils;
 import eca.gui.Cleanable;
+import eca.gui.CrispFontIcon;
 import eca.gui.PanelBorderUtils;
 import eca.gui.ResizeableImage;
 import eca.gui.choosers.SaveImageFileChooser;
@@ -23,7 +24,6 @@ import eca.text.NumericFormatFactory;
 import eca.util.FileUtils;
 import eca.util.FontUtils;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import weka.core.Attribute;
@@ -270,17 +270,17 @@ public class NetworkVisualizer extends JPanel implements ResizeableImage, Cleana
     private void createPopupMenu() {
         JPopupMenu popMenu = new JPopupMenu();
         JMenuItem textView = new JMenuItem(MODEL_TEXT_MENU);
-        textView.setIcon(IconFontSwing.buildIcon(FontAwesome.INFO_CIRCLE, ICON_SIZE, Color.BLUE));
+        textView.setIcon(CrispFontIcon.buildIcon(FontAwesome.INFO_CIRCLE, ICON_SIZE, Color.BLUE));
         JMenuItem saveImage = new JMenuItem(SAVE_IMAGE_MENU_TEXT);
-        saveImage.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveImage.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         JMenuItem copyImage = new JMenuItem(COPY_IMAGE_MENU_TEXT);
-        copyImage.setIcon(IconFontSwing.buildIcon(FontAwesome.CLONE, ICON_SIZE));
+        copyImage.setIcon(CrispFontIcon.buildIcon(FontAwesome.CLONE, ICON_SIZE));
         JMenuItem options = new JMenuItem(IMAGE_OPTIONS_MENU_TEXT);
-        options.setIcon(IconFontSwing.buildIcon(FontAwesome.COGS, ICON_SIZE));
+        options.setIcon(CrispFontIcon.buildIcon(FontAwesome.COGS, ICON_SIZE));
         JMenuItem increase = new JMenuItem(INCREASE_IMAGE_MENU_TEXT);
-        increase.setIcon(IconFontSwing.buildIcon(FontAwesome.PLUS, ICON_SIZE, Color.GREEN));
+        increase.setIcon(CrispFontIcon.buildIcon(FontAwesome.PLUS, ICON_SIZE, Color.GREEN));
         JMenuItem decrease = new JMenuItem(DECREASE_IMAGE_MENU_TEXT);
-        decrease.setIcon(IconFontSwing.buildIcon(FontAwesome.MINUS, ICON_SIZE, Color.RED));
+        decrease.setIcon(CrispFontIcon.buildIcon(FontAwesome.MINUS, ICON_SIZE, Color.RED));
 
         increase.addActionListener(evt -> increaseImage());
 

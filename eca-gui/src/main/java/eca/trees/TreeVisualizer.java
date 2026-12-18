@@ -2,11 +2,11 @@ package eca.trees;
 
 import eca.buffer.ImageCopier;
 import eca.config.ConfigurationService;
-import eca.config.IconType;
 import eca.config.VelocityConfigService;
 import eca.config.registry.SingletonRegistry;
 import eca.gui.ButtonUtils;
 import eca.gui.Cleanable;
+import eca.gui.CrispFontIcon;
 import eca.gui.PanelBorderUtils;
 import eca.gui.ResizeableImage;
 import eca.gui.choosers.SaveImageFileChooser;
@@ -20,7 +20,6 @@ import eca.trees.rules.NumericRule;
 import eca.util.FileUtils;
 import eca.util.FontUtils;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 
@@ -173,15 +172,15 @@ public class TreeVisualizer extends JPanel implements ResizeableImage, Cleanable
     private void createPopupMenu() {
         JPopupMenu popMenu = new JPopupMenu();
         JMenuItem saveImage = new JMenuItem(SAVE_IMAGE_MENU_TITLE);
-        saveImage.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveImage.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         JMenuItem copyImage = new JMenuItem(COPY_IMAGE_MENU_TEXT);
-        copyImage.setIcon(IconFontSwing.buildIcon(FontAwesome.CLONE, ICON_SIZE));
+        copyImage.setIcon(CrispFontIcon.buildIcon(FontAwesome.CLONE, ICON_SIZE));
         JMenuItem options = new JMenuItem(OPTIONS_MENU_TEXT);
-        options.setIcon(IconFontSwing.buildIcon(FontAwesome.COGS, ICON_SIZE));
+        options.setIcon(CrispFontIcon.buildIcon(FontAwesome.COGS, ICON_SIZE));
         JMenuItem increase = new JMenuItem(INCREASE_IMAGE_MENU_TEXT);
-        increase.setIcon(IconFontSwing.buildIcon(FontAwesome.PLUS, ICON_SIZE, Color.GREEN));
+        increase.setIcon(CrispFontIcon.buildIcon(FontAwesome.PLUS, ICON_SIZE, Color.GREEN));
         JMenuItem decrease = new JMenuItem(DECREASE_IMAGE_MENU_TEXT);
-        decrease.setIcon(IconFontSwing.buildIcon(FontAwesome.MINUS, ICON_SIZE, Color.RED));
+        decrease.setIcon(CrispFontIcon.buildIcon(FontAwesome.MINUS, ICON_SIZE, Color.RED));
         options.addActionListener(evt -> {
             TreeOptions frame = new TreeOptions(null);
             frame.setVisible(true);

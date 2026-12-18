@@ -5,6 +5,7 @@ import eca.config.IconType;
 import eca.config.registry.SingletonRegistry;
 import eca.data.file.FileDataSaver;
 import eca.gui.ButtonUtils;
+import eca.gui.CrispFontIcon;
 import eca.gui.GuiUtils;
 import eca.gui.choosers.SaveDataFileChooser;
 import eca.gui.logging.LoggerUtils;
@@ -12,7 +13,6 @@ import eca.gui.tables.PageableTable;
 import eca.gui.tables.PaginatedTable;
 import eca.gui.tables.ResultInstancesTable;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.extern.slf4j.Slf4j;
 import weka.core.Instances;
 
@@ -81,7 +81,7 @@ public class InstancesFrame extends JFrame {
 
     private void addSaveDataMenuItem(JMenu menu) {
         JMenuItem saveFileMenu = new JMenuItem(SAVE_FILE_MENU_TEXT);
-        saveFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         saveFileMenu.setAccelerator(KeyStroke.getKeyStroke("ctrl S"));
 
         saveFileMenu.addActionListener(event -> {

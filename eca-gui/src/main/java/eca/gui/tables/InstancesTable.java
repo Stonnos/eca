@@ -3,6 +3,7 @@ package eca.gui.tables;
 import eca.config.ConfigurationService;
 import eca.core.InstancesDataModel;
 import eca.gui.Cleanable;
+import eca.gui.CrispFontIcon;
 import eca.gui.dialogs.CreateNewInstanceDialog;
 import eca.gui.dialogs.JTextFieldMatrixDialog;
 import eca.gui.logging.LoggerUtils;
@@ -12,7 +13,6 @@ import eca.gui.tables.models.InstancesTableModel;
 import eca.model.DataSetList;
 import eca.util.Entry;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -77,8 +77,8 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
     private static final String INCORRECT_DATE_VALUES_ERROR_FORMAT =
             "Формат даты для атрибута '%s' в строке %d должен быть следующим: %s";
     private static final int SORT_ICON_SIZE = 16;
-    private static final Icon DESC_ICON = IconFontSwing.buildIcon(FontAwesome.CARET_DOWN, SORT_ICON_SIZE);
-    private static final Icon ASC_ICON = IconFontSwing.buildIcon(FontAwesome.CARET_UP, SORT_ICON_SIZE);
+    private static final Icon DESC_ICON = CrispFontIcon.buildIcon(FontAwesome.CARET_DOWN, SORT_ICON_SIZE);
+    private static final Icon ASC_ICON = CrispFontIcon.buildIcon(FontAwesome.CARET_UP, SORT_ICON_SIZE);
 
     private AttributesTable attributesTable;
     private JComboBox<String> classBox;
@@ -152,16 +152,16 @@ public class InstancesTable extends JDataTableBase implements Cleanable {
     private void createPopupMenuList(final JLabel numInstances) {
         JPopupMenu popMenu = this.getComponentPopupMenu();
         JMenuItem deleteMenu = new JMenuItem(DELETE_ATTR_MENU_TEXT);
-        deleteMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TIMES, ICON_SIZE));
+        deleteMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TIMES, ICON_SIZE));
         JMenuItem deleteAllMenu = new JMenuItem(DELETE_ATTRS_MENU_TEXT);
-        deleteAllMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TIMES, ICON_SIZE));
+        deleteAllMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TIMES, ICON_SIZE));
         JMenuItem insertMenu = new JMenuItem(ADD_INSTANCE_MENU_TEXT);
-        insertMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PLUS, ICON_SIZE));
+        insertMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PLUS, ICON_SIZE));
         JMenuItem clearMenu = new JMenuItem(CLEAR_DATA_MENU_TEXT);
-        clearMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TRASH_O, ICON_SIZE));
+        clearMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TRASH_O, ICON_SIZE));
         JMenuItem missMenu = new JMenuItem(DELETE_MISSING_VALUES_MENU_TEXT);
         JMenuItem reValueMenu = new JMenuItem(REPLACE_ATTRS_VALUES_MENU_TEXT);
-        reValueMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.RETWEET, ICON_SIZE));
+        reValueMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.RETWEET, ICON_SIZE));
         popMenu.addPopupMenuListener(new PopupMenuListener() {
 
             @Override

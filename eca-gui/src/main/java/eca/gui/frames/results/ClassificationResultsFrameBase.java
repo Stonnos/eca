@@ -10,6 +10,7 @@ import eca.config.registry.SingletonRegistry;
 import eca.core.ModelSerializationHelper;
 import eca.core.evaluation.Evaluation;
 import eca.core.model.ClassificationModel;
+import eca.gui.CrispFontIcon;
 import eca.gui.PanelBorderUtils;
 import eca.gui.actions.CallbackAction;
 import eca.gui.choosers.SaveModelChooser;
@@ -49,7 +50,6 @@ import eca.trees.DecisionTreeClassifier;
 import eca.trees.TreeVisualizer;
 import eca.util.Entry;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -208,14 +208,14 @@ public class ClassificationResultsFrameBase extends JFrame {
         JMenu serviceMenu = new JMenu(SERVICE_MENU_TEXT);
         JMenu helpMenu = new JMenu(REFERENCE_MENU_TEXT);
         JMenuItem saveModelMenu = new JMenuItem(SAVE_MODEL_MENU_TEXT);
-        saveModelMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveModelMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         inputMenu = new JMenuItem(INPUT_OPTIONS_MENU_TEXT);
         JMenuItem refMenu = new JMenuItem(SHOW_REFERENCE_MENU_TEXT);
         refMenu.setAccelerator(KeyStroke.getKeyStroke(REFERENCE_MENU_KEY_STROKE));
         JMenuItem dataMenu = new JMenuItem(INITIAL_DATA_MENU_TEXT);
-        dataMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TABLE, ICON_SIZE));
+        dataMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TABLE, ICON_SIZE));
         JMenuItem statMenu = new JMenuItem(ATTR_STATISTICS_MENU_TEXT);
-        statMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
+        statMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
 
         saveModelMenu.setAccelerator(KeyStroke.getKeyStroke(SAVE_FILE_MENU_KEY_STROKE));
 
@@ -223,7 +223,7 @@ public class ClassificationResultsFrameBase extends JFrame {
         saveModelMenu.addActionListener(saveModelActionListener);
         ActionListener classifierInputOptionsInfoActionListener = new ClassifierInputOptionsInfoListener();
         inputMenu.addActionListener(classifierInputOptionsInfoActionListener);
-        inputMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.INFO, ICON_SIZE));
+        inputMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.INFO, ICON_SIZE));
         ActionListener refActionListener = new ReferenceListener(ClassificationResultsFrameBase.this);
         refMenu.addActionListener(refActionListener);
         if (data.numInstances() > 0) {
@@ -273,10 +273,10 @@ public class ClassificationResultsFrameBase extends JFrame {
                 GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(5, 0, 5, 0), 0, 0));
 
         JButton saveButton = createButton(SAVE_RESULTS_BUTTON_TEXT, SAVE_RESULTS_BUTTON_DIMENSION);
-        saveButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FILE_O, ICON_SIZE));
+        saveButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.FILE_O, ICON_SIZE));
         saveButton.addActionListener(new SaveReportListener());
 
-        JButton reportOptionsButton = new JButton(IconFontSwing.buildIcon(FontAwesome.COG, ICON_SIZE));
+        JButton reportOptionsButton = new JButton(CrispFontIcon.buildIcon(FontAwesome.COG, ICON_SIZE));
         reportOptionsButton.setPreferredSize(REPORT_OPTIONS_BUTTON_DIMENSION);
         reportOptionsButton.setMinimumSize(REPORT_OPTIONS_BUTTON_DIMENSION);
         reportOptionsButton.setMargin(new Insets(0, 0, 0, 0));
@@ -310,9 +310,9 @@ public class ClassificationResultsFrameBase extends JFrame {
     }
 
     private void setIcons() {
-        pane.setIconAt(STATISTICS_TAB_INDEX, IconFontSwing.buildIcon(FontAwesome.LIST, ICON_SIZE));
-        pane.setIconAt(CLASSIFY_INSTANCE_TAB_INDEX, IconFontSwing.buildIcon(FontAwesome.SITEMAP, ICON_SIZE));
-        pane.setIconAt(ROC_CURVE_TAB_INDEX, IconFontSwing.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
+        pane.setIconAt(STATISTICS_TAB_INDEX, CrispFontIcon.buildIcon(FontAwesome.LIST, ICON_SIZE));
+        pane.setIconAt(CLASSIFY_INSTANCE_TAB_INDEX, CrispFontIcon.buildIcon(FontAwesome.SITEMAP, ICON_SIZE));
+        pane.setIconAt(ROC_CURVE_TAB_INDEX, CrispFontIcon.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
     }
 
     private void addWindowClosingListener() {

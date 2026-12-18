@@ -3,6 +3,7 @@ package eca.gui.frames;
 import eca.config.ConfigurationService;
 import eca.config.registry.SingletonRegistry;
 import eca.gui.ButtonUtils;
+import eca.gui.CrispFontIcon;
 import eca.gui.PanelBorderUtils;
 import eca.gui.choosers.HtmlChooser;
 import eca.gui.logging.LoggerUtils;
@@ -11,7 +12,6 @@ import eca.report.ReportGenerator;
 import eca.report.contingency.ContingencyTableReportModel;
 import eca.report.contingency.ContingencyTableReportService;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
@@ -98,7 +98,7 @@ public class ContingencyTableResultFrame extends JFrame {
         JButton closeButton = ButtonUtils.createCloseButton();
 
         JButton saveButton = createButton(SAVE_RESULTS_BUTTON_TEXT);
-        saveButton.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveButton.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         saveButton.setPreferredSize(SAVE_BUTTON_DIM);
         saveButton.setMinimumSize(SAVE_BUTTON_DIM);
         saveButton.setMaximumSize(SAVE_BUTTON_DIM);
