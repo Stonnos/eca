@@ -425,9 +425,6 @@ public class JMainFrame extends JFrame {
         static final String NUMBER_OF_ATTRIBUTES_TEXT = "Число атрибутов: ";
         static final String CHOOSE_ALL_ATTRIBUTES_BUTTON_TEXT = "Выбрать все";
         static final String RESET_ALL_ATTRIBUTES_BUTTON_TEXT = "По умолчанию";
-        static final int RELATION_NAME_FIELD_LENGTH = 30;
-        static final int NUM_INSTANCES_FIELD_LENGTH = 6;
-        static final int NUM_ATTRIBUTES_FIELD_LENGTH = 4;
         static final int ATTRS_PANEL_HEIGHT = 400;
         static final int CLASS_BOX_HEIGHT = 50;
         static final double ATTRS_PANEL_WIDTH_COEFFICIENT = 0.35;
@@ -453,6 +450,7 @@ public class JMainFrame extends JFrame {
 
         DataInternalFrame(Instances data, JMenuItem menu) {
             this.setLayout(new GridBagLayout());
+            this.setFrameIcon(CrispFontIcon.buildIcon(FontAwesome.TABLE, ICON_SIZE, Color.BLACK));
             this.createUpperPanel();
             this.createLowerPanel();
             this.setFrameColor(FRAME_COLOR);
