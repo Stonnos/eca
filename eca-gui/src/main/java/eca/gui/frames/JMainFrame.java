@@ -94,6 +94,7 @@ import eca.gui.dialogs.RandomNetworkOptionsDialog;
 import eca.gui.dialogs.SpinnerDialog;
 import eca.gui.dialogs.StackingOptionsDialog;
 import eca.gui.dictionary.CommonDictionary;
+import eca.gui.dictionary.EcaServiceOptionsDictionary;
 import eca.gui.frames.results.ClassificationResultsFrameBase;
 import eca.gui.frames.results.ClassificationResultsFrameFactory;
 import eca.gui.listeners.ReferenceListener;
@@ -262,8 +263,8 @@ public class JMainFrame extends JFrame {
     private static final String EXPERIMENT_TIMEOUT_MESSAGE = "Произошел таймаут при построении эксперимента";
     private static final String EXPERIMENT_CANCEL_MESSAGE = "Построение эксперимента было прервано";
     private static final String ECA_SERVICE_DISABLED_MESSAGE =
-            String.format("Данная опция не доступна. Задайте значение свойства %s в настройках сервиса ECA",
-                    CommonDictionary.ECA_SERVICE_ENABLED);
+            String.format("Данная опция не доступна. Задайте значение свойства \"%s\" в настройках сервиса ECA",
+                    EcaServiceOptionsDictionary.getValue(CommonDictionary.ECA_SERVICE_ENABLED));
 
     private static final String ECA_SERVICE_EVALUATION_REQUEST_SENT_MESSAGE
             = "Запрос на построение классификатора \"%s\" отправлен";
