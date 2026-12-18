@@ -7,6 +7,7 @@ import weka.core.Instances;
 import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Roman Batygin
@@ -48,6 +49,17 @@ public class AttributesTableModel extends AbstractTableModel {
 
     public int getModificationCount() {
         return modificationCount;
+    }
+
+    public void applySelectedAttributes(Set<String> selectedAttributeNames, String classAttributeName) {
+        for (int i = 0; i < getRowCount(); i++) {
+            String attrName = getAttributeName(i);
+            boolean shouldSelect = Objects.equals(attrName, classAttributeName)
+                    || selectedAttributeNames.contains(attrName);
+            if (!Objects.equals(isAttributeSelected(i), shouldSelect)) {
+                setValueAt(shouldSelect, i, EDIT_INDEX);
+            }
+        }
     }
 
     @Override

@@ -18,6 +18,7 @@ import javax.swing.event.PopupMenuListener;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
+import java.util.Set;
 
 import static eca.gui.GuiUtils.ICON_SIZE;
 
@@ -98,6 +99,10 @@ public class AttributesTable extends JDataTableBase implements Cleanable {
 
         popMenu.add(renameMenu);
         this.setAutoResizeOff(false);
+    }
+
+    public void applySelectedAttributes(Set<String> selectedAttributeNames, String classAttributeName) {
+        getAttributesTableModel().applySelectedAttributes(selectedAttributeNames, classAttributeName);
     }
 
     public void selectAllAttributes() {

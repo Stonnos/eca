@@ -69,6 +69,7 @@ import eca.gui.choosers.OpenDataFileChooser;
 import eca.gui.choosers.OpenModelChooser;
 import eca.gui.choosers.SaveDataFileChooser;
 import eca.gui.dialogs.AbstractProgressDialog;
+import eca.gui.dialogs.AttributeSelectionDialog;
 import eca.gui.dialogs.ClassifierBuilderDialog;
 import eca.gui.dialogs.ClassifierOptionsDialogBase;
 import eca.gui.dialogs.ContingencyTableOptionsDialog;
@@ -409,6 +410,8 @@ public class JMainFrame extends JFrame {
      */
     private class DataInternalFrame extends JInternalFrame {
 
+        static final String AUTO_SELECT_ATTRIBUTES_BUTTON_TEXT = "Отбор атрибутов";
+        static final String AUTO_SELECT_BUTTON_TOOLTIP_TEXT = "Автоматический отбор значимых атрибутов (InfoGain)";
         static final String UPPER_TITLE = "Информация о данных";
         static final String DATA_TITLE = "Таблица с данными";
         static final String ATTR_TITLE = "Выбранные атрибуты";
@@ -443,6 +446,7 @@ public class JMainFrame extends JFrame {
         AttributesTable attributesTable;
         JButton selectButton;
         JButton resetButton;
+        JButton autoSelectButton;
 
         JMenuItem menu;
 
@@ -598,6 +602,20 @@ public class JMainFrame extends JFrame {
             selectButton.addActionListener(e -> attributesTable.selectAllAttributes());
             resetButton.addActionListener(e -> attributesTable.resetValues());
 
+            autoSelectButton = createButton(AUTO_SELECT_ATTRIBUTES_BUTTON_TEXT);
+            autoSelectButton.setToolTipText(AUTO_SELECT_BUTTON_TOOLTIP_TEXT);
+            autoSelectButton.addActionListener(e -> openAttributeSelectionDialog());
+
+            attrPanel.add(selectButton, new GridBagConstraints(0, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 0, 5, 2), 0, 0));
+            attrPanel.add(resetButton, new GridBagConstraints(1, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 2, 5, 2), 0, 0));
+            attrPanel.add(autoSelectButton, new GridBagConstraints(2, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 2, 5, 0), 0, 0));
+
             attrScrollPane = new JScrollPane();
             attrScrollPane.setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_AS_NEEDED);
             attrScrollPane.setVerticalScrollBarPolicy(VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -614,12 +632,29 @@ public class JMainFrame extends JFrame {
             attrPanel.add(resetButton, new GridBagConstraints(1, 0, 1, 1, 1, 0,
                     GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
                     new Insets(0, 2, 5, 0), 0, 0));
-            attrPanel.add(attrScrollPane, new GridBagConstraints(0, 1, 2, 1, 0, 1,
+            attrPanel.add(attrScrollPane, new GridBagConstraints(0, 1, 3, 1, 0, 1,
                     GridBagConstraints.CENTER, GridBagConstraints.BOTH,
                     new Insets(0, 0, 5, 0), 0, 0));
-            attrPanel.add(classBox, new GridBagConstraints(0, 2, 2, 1, 0, 0,
+            attrPanel.add(classBox, new GridBagConstraints(0, 2, 3, 1, 0, 0,
                     GridBagConstraints.WEST, GridBagConstraints.NONE,
                     new Insets(0, 0, 2, 0), 0, 0));
+        }
+
+        private void openAttributeSelectionDialog() {
+            performTaskWithDataAndAttributesValidation(() -> {
+                final DataBuilder dataBuilder = new DataBuilder();
+                prepareTrainingData(dataBuilder, () -> {
+                    Instances preparedData = dataBuilder.getResult().getData();
+                    AttributeSelectionDialog dialog =
+                            new AttributeSelectionDialog(JMainFrame.this, preparedData, maximumFractionDigits);
+                    dialog.setVisible(true);
+                    if (dialog.isDialogResult()) {
+                        String classAttrName = Objects.requireNonNull(classBox.getSelectedItem()).toString();
+                        attributesTable.applySelectedAttributes(dialog.getSelectedAttributeNames(), classAttrName);
+                    }
+                    dialog.dispose();
+                });
+            });
         }
 
         void convertDataToTables(Instances data) {
