@@ -282,7 +282,7 @@ public class StackingClassifier extends AbstractClassifier
         String[] options = new String[(classifiers.size() + 3) * 2];
         int k = 0;
         options[k++] = EnsembleDictionary.META_CLASSIFIER;
-        options[k++] = String.valueOf(metaClassifier.getClass().getSimpleName());
+        options[k++] = getClassifierName(metaClassifier);
         options[k++] = EnsembleDictionary.META_SAMPLING_METHOD;
         options[k++] = getUseCrossValidation() ? String.format(EnsembleDictionary.CROSS_VALIDATION, numFolds)
                 : EnsembleDictionary.TRAINING_SET_METHOD;
