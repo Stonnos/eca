@@ -100,13 +100,11 @@ public class ClassifyInstancePanel extends JPanel {
         });
 
         JButton generateButton = createButton(GENERATE_BUTTON_TEXT);
-        if (classifyInstanceTable.data().numInstances() > 0) {
-            generateButton.setToolTipText(GENERATE_INFO);
-            generateButton.addActionListener(e -> {
-                classifyInstanceTable.fillRandomInstance();
-                classField.setText(StringUtils.EMPTY);
-            });
-        }
+        generateButton.setToolTipText(GENERATE_INFO);
+        generateButton.addActionListener(e -> {
+            classifyInstanceTable.fillRandomInstance();
+            classField.setText(StringUtils.EMPTY);
+        });
 
         JButton resetButton = createButton(RESET_BUTTON_TEXT);
         resetButton.setToolTipText(RESET_INFO);
