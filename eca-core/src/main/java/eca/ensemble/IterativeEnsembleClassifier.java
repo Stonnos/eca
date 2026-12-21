@@ -5,6 +5,7 @@
  */
 package eca.ensemble;
 
+import eca.core.Compressible;
 import eca.core.FilterHandler;
 import eca.core.InstancesHandler;
 import eca.core.evaluation.Evaluation;
@@ -39,7 +40,8 @@ import java.util.concurrent.Executors;
  * @author Roman Batygin
  */
 public abstract class IterativeEnsembleClassifier extends AbstractClassifier
-        implements Iterable, EnsembleClassifier, InstancesHandler, ConcurrentClassifier, Randomizable, FilterHandler {
+        implements Iterable, EnsembleClassifier, InstancesHandler, ConcurrentClassifier,
+        Randomizable, FilterHandler, Compressible {
 
     private static final int MINIMUM_ITERATIONS_NUMBER = 1;
     private static final int MINIMUM_THREADS_NUMBER = 1;
@@ -185,6 +187,18 @@ public abstract class IterativeEnsembleClassifier extends AbstractClassifier
             copies.add(AbstractClassifier.makeCopy(classifierOrderModel.getClassifier()));
         }
         return copies;
+    }
+
+    @Override
+    public void compress() {
+        for (ClassifierOrderModel classifier : classifiers) {
+            if (classifier.getClassifier() instanceof InstancesHandler instancesHandler) {
+                instancesHandler.getData().delete();
+            }
+            if (classifier.getClassifier() instanceof Compressible compressible) {
+                compressible.compress();
+            }
+        }
     }
 
     /**

@@ -5,7 +5,6 @@
  */
 package eca.gui.tables.models;
 
-import eca.gui.dictionary.CommonDictionary;
 import weka.core.Instances;
 
 /**

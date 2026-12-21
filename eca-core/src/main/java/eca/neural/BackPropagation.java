@@ -8,6 +8,7 @@ package eca.neural;
 import eca.text.NumericFormatFactory;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Iterator;
 
 /**
@@ -98,10 +99,12 @@ public class BackPropagation extends LearningAlgorithm {
     }
 
     private void correctWeight(Neuron u) {
-        for (Iterator<NeuralLink> e = u.inLinks(); e.hasNext(); ) {
-            NeuralLink link = e.next();
+        ArrayList<NeuralLink> links = u.getInLinksList();
+        double error = u.getError();
+        for (int i = 0, size = links.size(); i < size; i++) {
+            NeuralLink link = links.get(i);
             Neuron v = link.source();
-            double dw = learningRate * u.getError() * v.getOutValue();
+            double dw = learningRate * error * v.getOutValue();
             dw += link.getPreviousCorrect() * momentum;
             link.setPreviousCorrect(dw);
             link.setWeight(link.getWeight() + dw);
@@ -110,8 +113,10 @@ public class BackPropagation extends LearningAlgorithm {
 
     private double sumError(Neuron u) {
         double s = 0.0;
-        for (Iterator<NeuralLink> i = u.outLinks(); i.hasNext(); ) {
-            NeuralLink e = i.next();
+        ArrayList<NeuralLink> links = u.getOutLinksList();
+        int size = links.size();
+        for (int i = 0; i < size; i++) {
+            NeuralLink e = links.get(i);
             s += e.target().getError() * e.getWeight();
         }
         return s;

@@ -12,8 +12,6 @@ import eca.trees.rules.AbstractRule;
 import eca.trees.rules.BinaryRule;
 import eca.trees.rules.NominalRule;
 import eca.trees.rules.NumericRule;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import weka.classifiers.AbstractClassifier;
 import weka.core.Attribute;
 import weka.core.Instance;
@@ -24,14 +22,9 @@ import weka.core.Utils;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import static com.google.common.collect.Lists.newArrayList;
 
 /**
  * Abstract class for generating decision tree model. <p>
@@ -141,6 +134,17 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
     protected Random random;
 
     private final MissingValuesFilter filter = new MissingValuesFilter();
+
+    /**
+     * Cached class values for all training instances
+     */
+    private transient int[] classValues;
+
+    /**
+     * Reusable buffers for sorting numeric attributes without object allocations
+     */
+    private transient int[] sortIndicesBuffer;
+    private transient double[] sortValuesBuffer;
 
     /**
      * Returns the value of random tree.
@@ -394,11 +398,17 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         probabilities = new double[data.numClasses()];
         random = new Random(seed);
         filteredData = filter.filterInstances(data);
+        int numInstances = filteredData.numInstances();
+        classValues = new int[numInstances];
+        for (int i = 0; i < numInstances; i++) {
+            classValues[i] = (int) filteredData.instance(i).classValue();
+        }
+        sortIndicesBuffer = new int[numInstances];
+        sortValuesBuffer = new double[numInstances];
         createRoot();
         createDecisionTree(root);
         clearTempData();
     }
-
     private void createRoot() {
         root = new TreeNode(filteredData);
         root.setDepth(1);
@@ -408,21 +418,22 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         root.setNodeSize(root.objectsNum());
         numNodes++;
     }
-
     private void clearTempData() {
         //Clear if filter is not disabled. If filter is disabled then filteredData = data,
         //and we do not to clear initial data set
         if (!filter.isDisabled()) {
             filteredData.clear();
         }
+        classValues = null;
+        sortIndicesBuffer = null;
+        sortValuesBuffer = null;
     }
-
     /**
      * Tree node model.
      */
     protected static class TreeNode implements Serializable {
-
-        List<Integer> objects = newArrayList();
+        // For backward compatibility old models
+        List<Integer> objects;
         TreeNode[] child;
         TreeNode parent;
         boolean leaf;
@@ -434,12 +445,22 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         int nodeSize;
         double[] classProbabilities;
 
-        TreeNode(Instances data) {
-            IntStream.range(0, data.numInstances()).forEach(i -> objects.add(i));
-        }
+        private static final int[] EMPTY_OBJECTS = new int[0];
+        transient int[] fastObjects;
+        transient int objectsCount;
 
+        TreeNode(Instances data) {
+            int numInstances = data.numInstances();
+            this.fastObjects = new int[numInstances];
+            for (int i = 0; i < numInstances; i++) {
+                this.fastObjects[i] = i;
+            }
+            this.objectsCount = numInstances;
+        }
         TreeNode(TreeNode parent) {
             this.parent = parent;
+            this.fastObjects = new int[16];
+            this.objectsCount = 0;
         }
 
         TreeNode getChild(Instance obj) {
@@ -518,16 +539,24 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
             return leaf;
         }
 
-        void addObject(Integer objIndex) {
-            objects.add(objIndex);
+        void addObject(int objIndex) {
+            if (objectsCount == fastObjects.length) {
+                fastObjects = Arrays.copyOf(fastObjects, fastObjects.length * 2);
+            }
+            fastObjects[objectsCount++] = objIndex;
+        }
+
+        void clearObjects() {
+            fastObjects = EMPTY_OBJECTS;
+            objectsCount = 0;
         }
 
         int objectsNum() {
-            return objects.size();
+            return objectsCount;
         }
 
-        List<Integer> objects() {
-            return objects;
+        int[] objects() {
+            return fastObjects;
         }
 
         TreeNode[] children() {
@@ -558,23 +587,6 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         }
 
     } //End of class TreeNode
-
-
-    /**
-     * Numeric value model.
-     */
-    @Data
-    @AllArgsConstructor
-    private static class NumValModel {
-        /**
-         * Object index in train data set
-         */
-        int index;
-        /**
-         * Double value for numeric attribute
-         */
-        double value;
-    }
 
     /**
      * Class for storage node split results.
@@ -651,65 +663,119 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         }
     }
 
-
-
     protected final void calculateSplitProbabilities(TreeNode x) {
         initializeSplitProbabilityArrays(x.getRule().attribute());
-        x.objects().forEach(objIndex -> {
-            Instance obj = filteredData.instance(objIndex);
-            int k = x.getRule().getChild(obj);
-            probabilitiesMatrix[k][(int) obj.classValue()]++;
+        int[] objs = x.objects();
+        int count = x.objectsNum();
+        AbstractRule rule = x.getRule();
+        for (int i = 0; i < count; i++) {
+            int objIndex = objs[i];
+            int k = rule.getChild(filteredData.instance(objIndex));
+            probabilitiesMatrix[k][classValues[objIndex]]++;
             childrenSizes[k]++;
-        });
-    }
-
-    private List<NumValModel> getSortedNumericAttributeVector(TreeNode x, Attribute a) {
-        return x.objects()
-                .stream()
-                .map(i -> new NumValModel(i, filteredData.instance(i).value(a)))
-                .sorted(Comparator.comparing(NumValModel::getValue))
-                .collect(Collectors.toList());
+        }
     }
 
     private void initSplitProbabilitiesForNumericAttribute(TreeNode x) {
         initializeSplitProbabilityArrays(x.getRule().attribute());
-        x.objects().forEach(objIndex -> {
-            Instance obj = filteredData.instance(objIndex);
-            probabilitiesMatrix[1][(int) obj.classValue()]++;
+        int[] objs = x.objects();
+        int count = x.objectsNum();
+        for (int i = 0; i < count; i++) {
+            int cls = classValues[objs[i]];
+            probabilitiesMatrix[1][cls]++;
             childrenSizes[1]++;
-        });
+        }
     }
 
     private void processNumericSplit(Attribute a, SplitAlgorithm splitAlgorithm, SplitDescriptor split) {
         TreeNode x = split.getNode();
-        List<NumValModel> values = getSortedNumericAttributeVector(x, a);
+        int count = x.objectsNum();
+        int[] objs = x.objects();
+        for (int i = 0; i < count; i++) {
+            int idx = objs[i];
+            sortIndicesBuffer[i] = idx;
+            sortValuesBuffer[i] = filteredData.instance(idx).value(a);
+        }
+        quickSort(sortValuesBuffer, sortIndicesBuffer, 0, count - 1);
         NumericRule rule = new NumericRule(a);
         double optThreshold = 0.0;
         x.rule = rule;
         initSplitProbabilitiesForNumericAttribute(x);
         int last = 0;
-        for (int i = 0; i < values.size() - 1; i++) {
-            rule.setMeanValue((values.get(i).getValue() + values.get(i + 1).getValue()) / 2);
-            for (int j = last; j < values.size(); j++) {
-                Instance instance = filteredData.instance(values.get(j).getIndex());
-                if (rule.getChild(instance) > 0) {
-                    break;
-                } else {
-                    //Move instance from left node to right node
-                    probabilitiesMatrix[0][(int) instance.classValue()]++;
-                    childrenSizes[0]++;
-                    probabilitiesMatrix[1][(int) instance.classValue()]--;
-                    childrenSizes[1]--;
-                    last++;
-                }
+        for (int i = 0; i < count - 1; i++) {
+            double threshold = (sortValuesBuffer[i] + sortValuesBuffer[i + 1]) / 2.0;
+            rule.setMeanValue(threshold);
+            while (last < count && sortValuesBuffer[last] <= threshold) {
+                int cls = classValues[sortIndicesBuffer[last]];
+                probabilitiesMatrix[0][cls]++;
+                childrenSizes[0]++;
+                probabilitiesMatrix[1][cls]--;
+                childrenSizes[1]--;
+                last++;
             }
             double measure = splitAlgorithm.getMeasure(x);
             if (splitAlgorithm.isBetterSplit(split.getCurrentMeasure(), measure)) {
                 split.setParams(measure, x.getRule());
-                optThreshold = rule.getMeanValue();
+                optThreshold = threshold;
             }
         }
         rule.setMeanValue(optThreshold);
+    }
+
+    private static void quickSort(double[] values, int[] indices, int low, int high) {
+        while (low < high) {
+            if (high - low < 16) {
+                insertionSort(values, indices, low, high);
+                return;
+            }
+            int pivotIndex = partition(values, indices, low, high);
+            if (pivotIndex - low < high - pivotIndex) {
+                quickSort(values, indices, low, pivotIndex - 1);
+                low = pivotIndex + 1;
+            } else {
+                quickSort(values, indices, pivotIndex + 1, high);
+                high = pivotIndex - 1;
+            }
+        }
+    }
+
+    private static void insertionSort(double[] values, int[] indices, int low, int high) {
+        for (int i = low + 1; i <= high; i++) {
+            double v = values[i];
+            int idx = indices[i];
+            int j = i - 1;
+            while (j >= low && values[j] > v) {
+                values[j + 1] = values[j];
+                indices[j + 1] = indices[j];
+                j--;
+            }
+            values[j + 1] = v;
+            indices[j + 1] = idx;
+        }
+    }
+
+    private static int partition(double[] values, int[] indices, int low, int high) {
+        int mid = (low + high) >>> 1;
+        double pivot = values[mid];
+        swap(values, indices, mid, high);
+        int storeIndex = low;
+        for (int i = low; i < high; i++) {
+            if (values[i] < pivot) {
+                swap(values, indices, i, storeIndex);
+                storeIndex++;
+            }
+        }
+        swap(values, indices, storeIndex, high);
+        return storeIndex;
+    }
+
+    private static void swap(double[] values, int[] indices, int i, int j) {
+        double tmpVal = values[i];
+        values[i] = values[j];
+        values[j] = tmpVal;
+        int tmpIdx = indices[i];
+        indices[i] = indices[j];
+        indices[j] = tmpIdx;
     }
 
     private void processNominalSplit(Attribute a, SplitAlgorithm splitAlgorithm, SplitDescriptor split) {
@@ -748,26 +814,21 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         }
     }
 
-    private double getMinValue(TreeNode x, Attribute a) {
-        return x.objects()
-                .stream()
-                .mapToDouble(i -> filteredData.instance(i).value(a))
-                .min()
-                .getAsDouble();
-    }
-
-    private double getMaxValue(TreeNode x, Attribute a) {
-        return x.objects()
-                .stream()
-                .mapToDouble(i -> filteredData.instance(i).value(a))
-                .max()
-                .getAsDouble();
-    }
-
     private void processNumericRandomSplit(Attribute a, SplitAlgorithm splitAlgorithm, SplitDescriptor split, int k) {
         TreeNode x = split.getNode();
-        double minAttrValue = getMinValue(x, a);
-        double maxAttrValue = getMaxValue(x, a);
+        int[] objs = x.objects();
+        int count = x.objectsNum();
+        double minAttrValue = Double.POSITIVE_INFINITY;
+        double maxAttrValue = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < count; i++) {
+            double val = filteredData.instance(objs[i]).value(a);
+            if (val < minAttrValue) {
+                minAttrValue = val;
+            }
+            if (val > maxAttrValue) {
+                maxAttrValue = val;
+            }
+        }
         NumericRule rule = new NumericRule(a);
         double optThreshold = 0.0;
         x.rule = rule;
@@ -830,7 +891,7 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
     private void createDecisionTree(TreeNode x) {
         doSplit(x);
         if (!x.isLeaf()) {
-            x.objects().clear();
+            x.clearObjects();
             for (TreeNode c : x.children()) {
                 createDecisionTree(c);
             }
@@ -847,7 +908,7 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
         calculateNodeProbabilities(x);
         double[] classProbabilities = Arrays.copyOf(probabilities, probabilities.length);
         x.setClassProbabilities(classProbabilities);
-        x.objects().clear();
+        x.clearObjects();
         numLeaves++;
     }
 
@@ -886,14 +947,17 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
                 }
             }
         }
-
         return split;
     }
 
     protected final void calculateNodeProbabilities(TreeNode x) {
         Arrays.fill(probabilities, 0);
-        if (!x.objects().isEmpty()) {
-            x.objects().forEach(objIndex -> probabilities[(int) filteredData.instance(objIndex).classValue()]++);
+        int count = x.objectsNum();
+        if (count > 0) {
+            int[] objs = x.objects();
+            for (int i = 0; i < count; i++) {
+                probabilities[classValues[objs[i]]]++;
+            }
             if (!Utils.eq(Utils.sum(probabilities), 0)) {
                 Utils.normalize(probabilities);
             }
@@ -919,18 +983,27 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
     }
 
     private double calculateNodeError(TreeNode x) {
-        long count = x.objects()
-                .stream()
-                .filter(objIndex -> filteredData.instance(objIndex).classValue() != x.classValue())
-                .count();
-        return (double) count / x.objectsNum();
+        int[] objs = x.objects();
+        int count = x.objectsNum();
+        int targetClass = (int) x.classValue();
+        int errors = 0;
+        for (int i = 0; i < count; i++) {
+            if (classValues[objs[i]] != targetClass) {
+                errors++;
+            }
+        }
+        return (double) errors / count;
     }
 
     private boolean isClean(TreeNode x) {
-        for (int i = 0; i < x.objectsNum() - 1; i++) {
-            Instance first = filteredData.instance(x.objects().get(i));
-            Instance second = filteredData.instance(x.objects().get(i + 1));
-            if (first.classValue() != second.classValue()) {
+        int count = x.objectsNum();
+        if (count <= 1) {
+            return true;
+        }
+        int[] objs = x.objects();
+        int firstClass = classValues[objs[0]];
+        for (int i = 1; i < count; i++) {
+            if (classValues[objs[i]] != firstClass) {
                 return false;
             }
         }
@@ -954,11 +1027,14 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
     }
 
     private void addObjects(TreeNode x) {
-        x.objects().forEach(objIndex -> {
-            Instance obj = filteredData.instance(objIndex);
-            int k = x.getRule().getChild(obj);
+        int[] objs = x.objects();
+        int count = x.objectsNum();
+        AbstractRule rule = x.getRule();
+        for (int i = 0; i < count; i++) {
+            int objIndex = objs[i];
+            int k = rule.getChild(filteredData.instance(objIndex));
             x.getChild(k).addObject(objIndex);
-        });
+        }
     }
 
     protected final void createChildren(TreeNode x, int childrenNum) {
@@ -978,5 +1054,4 @@ public abstract class DecisionTreeClassifier extends AbstractClassifier
             return data.enumerateAttributes();
         }
     }
-
-} //End of class DecisionTreeClassifier
+}

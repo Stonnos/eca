@@ -1,8 +1,6 @@
 package eca.dataminer;
 
 import eca.ensemble.ClassifiersSet;
-import eca.metrics.KNearestNeighbours;
-import eca.neural.NeuralNetwork;
 import eca.regression.Logistic;
 import eca.trees.C45;
 import eca.trees.CART;
@@ -52,12 +50,6 @@ public class ExperimentUtil {
         set.addClassifier(new CHAID());
         set.addClassifier(new Logistic());
         set.addClassifier(new J48());
-        NeuralNetwork neuralNetwork = new NeuralNetwork(data);
-        neuralNetwork.getDecimalFormat().setMaximumFractionDigits(maximumFractionDigits);
-        set.addClassifier(neuralNetwork);
-        KNearestNeighbours kNearestNeighbours = new KNearestNeighbours();
-        kNearestNeighbours.getDecimalFormat().setMaximumFractionDigits(maximumFractionDigits);
-        set.addClassifier(kNearestNeighbours);
         return set;
     }
 }

@@ -36,7 +36,8 @@ public class LogisticFunction extends AbstractFunction {
 
     @Override
     public double derivative(double s) {
-        return getCoefficient() * process(s) * (1 - process(s));
+        double y = process(s);
+        return getCoefficient() * y * (1 - y);
     }
 
 }

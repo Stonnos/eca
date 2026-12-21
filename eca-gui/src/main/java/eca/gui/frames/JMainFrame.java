@@ -41,6 +41,7 @@ import eca.dictionary.EnsemblesNamesDictionary;
 import eca.ensemble.AbstractHeterogeneousClassifier;
 import eca.ensemble.AdaBoostClassifier;
 import eca.ensemble.CVIterativeBuilder;
+import eca.ensemble.ClassifiersSet;
 import eca.ensemble.EnsembleUtils;
 import eca.ensemble.HeterogeneousClassifier;
 import eca.ensemble.Iterable;
@@ -51,6 +52,7 @@ import eca.ensemble.StackingClassifier;
 import eca.ensemble.forests.ExtraTreesClassifier;
 import eca.ensemble.forests.RandomForests;
 import eca.gui.ConsoleTextArea;
+import eca.gui.CrispFontIcon;
 import eca.gui.EvaluationResultsHistoryModel;
 import eca.gui.PanelBorderUtils;
 import eca.gui.actions.AbstractCallback;
@@ -69,6 +71,7 @@ import eca.gui.choosers.OpenDataFileChooser;
 import eca.gui.choosers.OpenModelChooser;
 import eca.gui.choosers.SaveDataFileChooser;
 import eca.gui.dialogs.AbstractProgressDialog;
+import eca.gui.dialogs.AttributeSelectionDialog;
 import eca.gui.dialogs.ClassifierBuilderDialog;
 import eca.gui.dialogs.ClassifierOptionsDialogBase;
 import eca.gui.dialogs.ContingencyTableOptionsDialog;
@@ -91,6 +94,7 @@ import eca.gui.dialogs.RandomNetworkOptionsDialog;
 import eca.gui.dialogs.SpinnerDialog;
 import eca.gui.dialogs.StackingOptionsDialog;
 import eca.gui.dictionary.CommonDictionary;
+import eca.gui.dictionary.EcaServiceOptionsDictionary;
 import eca.gui.frames.results.ClassificationResultsFrameBase;
 import eca.gui.frames.results.ClassificationResultsFrameFactory;
 import eca.gui.listeners.ReferenceListener;
@@ -118,7 +122,6 @@ import eca.trees.ID3;
 import eca.trees.J48;
 import eca.util.Utils;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import weka.classifiers.AbstractClassifier;
@@ -128,6 +131,7 @@ import weka.core.Instances;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
 import java.awt.*;
@@ -259,8 +263,8 @@ public class JMainFrame extends JFrame {
     private static final String EXPERIMENT_TIMEOUT_MESSAGE = "Произошел таймаут при построении эксперимента";
     private static final String EXPERIMENT_CANCEL_MESSAGE = "Построение эксперимента было прервано";
     private static final String ECA_SERVICE_DISABLED_MESSAGE =
-            String.format("Данная опция не доступна. Задайте значение свойства %s в настройках сервиса ECA",
-                    CommonDictionary.ECA_SERVICE_ENABLED);
+            String.format("Данная опция не доступна. Задайте значение свойства \"%s\" в настройках сервиса ECA",
+                    EcaServiceOptionsDictionary.getValue(CommonDictionary.ECA_SERVICE_ENABLED));
 
     private static final String ECA_SERVICE_EVALUATION_REQUEST_SENT_MESSAGE
             = "Запрос на построение классификатора \"%s\" отправлен";
@@ -408,6 +412,8 @@ public class JMainFrame extends JFrame {
      */
     private class DataInternalFrame extends JInternalFrame {
 
+        static final String AUTO_SELECT_ATTRIBUTES_BUTTON_TEXT = "Отбор атрибутов";
+        static final String AUTO_SELECT_BUTTON_TOOLTIP_TEXT = "Автоматический отбор значимых атрибутов (InfoGain)";
         static final String UPPER_TITLE = "Информация о данных";
         static final String DATA_TITLE = "Таблица с данными";
         static final String ATTR_TITLE = "Выбранные атрибуты";
@@ -420,18 +426,15 @@ public class JMainFrame extends JFrame {
         static final String NUMBER_OF_ATTRIBUTES_TEXT = "Число атрибутов: ";
         static final String CHOOSE_ALL_ATTRIBUTES_BUTTON_TEXT = "Выбрать все";
         static final String RESET_ALL_ATTRIBUTES_BUTTON_TEXT = "По умолчанию";
-        static final int RELATION_NAME_FIELD_LENGTH = 30;
-        static final int NUM_INSTANCES_FIELD_LENGTH = 6;
-        static final int NUM_ATTRIBUTES_FIELD_LENGTH = 4;
         static final int ATTRS_PANEL_HEIGHT = 400;
         static final int CLASS_BOX_HEIGHT = 50;
         static final double ATTRS_PANEL_WIDTH_COEFFICIENT = 0.35;
 
         JPanel upperPanel;
         JPanel lowerPanel;
-        JTextField relationNameTextField;
-        JTextField numInstancesTextField;
-        JTextField numAttributesTextField;
+        JLabel relationNameText;
+        JLabel numInstancesText;
+        JLabel numAttributesText;
 
         JScrollPane dataScrollPane;
         JScrollPane attrScrollPane;
@@ -442,11 +445,13 @@ public class JMainFrame extends JFrame {
         AttributesTable attributesTable;
         JButton selectButton;
         JButton resetButton;
+        JButton autoSelectButton;
 
         JMenuItem menu;
 
         DataInternalFrame(Instances data, JMenuItem menu) {
             this.setLayout(new GridBagLayout());
+            this.setFrameIcon(CrispFontIcon.buildIcon(FontAwesome.TABLE, ICON_SIZE, Color.BLACK));
             this.createUpperPanel();
             this.createLowerPanel();
             this.setFrameColor(FRAME_COLOR);
@@ -501,17 +506,17 @@ public class JMainFrame extends JFrame {
         void createPopMenu() {
             JPopupMenu popMenu = new JPopupMenu();
             JMenuItem nameMenu = new JMenuItem(DATA_CHANGE_NAME_MENU_TEXT);
-            nameMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
+            nameMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
             JMenuItem colorMenu = new JMenuItem(CHOOSE_COLOR_MENU_TEXT);
-            colorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PAINT_BRUSH, ICON_SIZE, Color.RED));
+            colorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PAINT_BRUSH, ICON_SIZE, Color.RED));
             nameMenu.addActionListener(e -> {
                 String newRelationName = (String) JOptionPane.showInputDialog(DataInternalFrame.this,
                         DATA_NAME_TEXT, NEW_DATA_NAME_TEXT, JOptionPane.INFORMATION_MESSAGE, null,
-                        null, relationNameTextField.getText());
+                        null, relationNameText.getText());
                 if (newRelationName != null) {
                     String trimName = newRelationName.trim();
                     if (!StringUtils.isEmpty(trimName)) {
-                        relationNameTextField.setText(trimName);
+                        relationNameText.setText(trimName);
                         menu.setText(trimName);
                         instanceTable.setRelationName(trimName);
                     }
@@ -532,35 +537,35 @@ public class JMainFrame extends JFrame {
         }
 
         void setRelationInfo(Instances data) {
-            relationNameTextField.setText(data.relationName());
-            numInstancesTextField.setText(String.valueOf(data.numInstances()));
-            numAttributesTextField.setText(String.valueOf(data.numAttributes()));
+            relationNameText.setText(data.relationName());
+            numInstancesText.setText(String.valueOf(data.numInstances()));
+            numAttributesText.setText(String.valueOf(data.numAttributes()));
         }
 
         void createUpperPanel() {
             upperPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
             upperPanel.setBorder(PanelBorderUtils.createTitledBorder(UPPER_TITLE));
-            relationNameTextField = new JTextField(RELATION_NAME_FIELD_LENGTH);
-            relationNameTextField.setEditable(false);
-            relationNameTextField.setBackground(Color.WHITE);
-            numInstancesTextField = new JTextField(NUM_INSTANCES_FIELD_LENGTH);
-            numInstancesTextField.setEditable(false);
-            numInstancesTextField.setBackground(Color.WHITE);
-            numAttributesTextField = new JTextField(NUM_ATTRIBUTES_FIELD_LENGTH);
-            numAttributesTextField.setEditable(false);
-            numAttributesTextField.setBackground(Color.WHITE);
+            relationNameText = new JLabel();
+            relationNameText.setBackground(Color.WHITE);
+            relationNameText.setBorder(new EmptyBorder(0, 0, 0, 50));
+            numInstancesText = new JLabel();
+            numInstancesText.setBackground(Color.WHITE);
+            numInstancesText.setBorder(new EmptyBorder(0, 0, 0, 50));
+            numAttributesText = new JLabel();
+            numAttributesText.setBackground(Color.WHITE);
+            numAttributesText.setBorder(new EmptyBorder(0, 0, 0, 50));
             JLabel dataNameLabel = new JLabel(DATA_NAME_TEXT);
             dataNameLabel.setFont(dataNameLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(dataNameLabel);
-            upperPanel.add(relationNameTextField);
+            upperPanel.add(relationNameText);
             JLabel instancesNumberLabel = new JLabel(NUMBER_OF_INSTANCES_TEXT);
             instancesNumberLabel.setFont(instancesNumberLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(instancesNumberLabel);
-            upperPanel.add(numInstancesTextField);
+            upperPanel.add(numInstancesText);
             JLabel attributesNumberLabel = new JLabel(NUMBER_OF_ATTRIBUTES_TEXT);
             attributesNumberLabel.setFont(attributesNumberLabel.getFont().deriveFont(Font.BOLD));
             upperPanel.add(attributesNumberLabel);
-            upperPanel.add(numAttributesTextField);
+            upperPanel.add(numAttributesText);
             this.add(upperPanel, new GridBagConstraints(0, 0, 1, 1, 1, 0,
                     GridBagConstraints.CENTER, GridBagConstraints.BOTH,
                     new Insets(5, 0, 5, 0), 0, 0));
@@ -597,6 +602,20 @@ public class JMainFrame extends JFrame {
             selectButton.addActionListener(e -> attributesTable.selectAllAttributes());
             resetButton.addActionListener(e -> attributesTable.resetValues());
 
+            autoSelectButton = createButton(AUTO_SELECT_ATTRIBUTES_BUTTON_TEXT);
+            autoSelectButton.setToolTipText(AUTO_SELECT_BUTTON_TOOLTIP_TEXT);
+            autoSelectButton.addActionListener(e -> openAttributeSelectionDialog());
+
+            attrPanel.add(selectButton, new GridBagConstraints(0, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 0, 5, 2), 0, 0));
+            attrPanel.add(resetButton, new GridBagConstraints(1, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 2, 5, 2), 0, 0));
+            attrPanel.add(autoSelectButton, new GridBagConstraints(2, 0, 1, 1, 1, 0,
+                    GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
+                    new Insets(0, 2, 5, 0), 0, 0));
+
             attrScrollPane = new JScrollPane();
             attrScrollPane.setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_AS_NEEDED);
             attrScrollPane.setVerticalScrollBarPolicy(VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -613,12 +632,29 @@ public class JMainFrame extends JFrame {
             attrPanel.add(resetButton, new GridBagConstraints(1, 0, 1, 1, 1, 0,
                     GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL,
                     new Insets(0, 2, 5, 0), 0, 0));
-            attrPanel.add(attrScrollPane, new GridBagConstraints(0, 1, 2, 1, 0, 1,
+            attrPanel.add(attrScrollPane, new GridBagConstraints(0, 1, 3, 1, 0, 1,
                     GridBagConstraints.CENTER, GridBagConstraints.BOTH,
                     new Insets(0, 0, 5, 0), 0, 0));
-            attrPanel.add(classBox, new GridBagConstraints(0, 2, 2, 1, 0, 0,
+            attrPanel.add(classBox, new GridBagConstraints(0, 2, 3, 1, 0, 0,
                     GridBagConstraints.WEST, GridBagConstraints.NONE,
                     new Insets(0, 0, 2, 0), 0, 0));
+        }
+
+        private void openAttributeSelectionDialog() {
+            performTaskWithDataAndAttributesValidation(() -> {
+                final DataBuilder dataBuilder = new DataBuilder();
+                prepareTrainingData(dataBuilder, () -> {
+                    Instances preparedData = dataBuilder.getResult().getData();
+                    AttributeSelectionDialog dialog =
+                            new AttributeSelectionDialog(JMainFrame.this, preparedData, maximumFractionDigits);
+                    dialog.setVisible(true);
+                    if (dialog.isDialogResult()) {
+                        String classAttrName = Objects.requireNonNull(classBox.getSelectedItem()).toString();
+                        attributesTable.applySelectedAttributes(dialog.getSelectedAttributeNames(), classAttrName);
+                    }
+                    dialog.dispose();
+                });
+            });
         }
 
         void convertDataToTables(Instances data) {
@@ -626,7 +662,7 @@ public class JMainFrame extends JFrame {
                 classBox.addItem(data.attribute(i).name());
             }
             classBox.setSelectedIndex(data.classIndex());
-            instanceTable = new InstancesTable(data, numInstancesTextField, classBox);
+            instanceTable = new InstancesTable(data, numInstancesText, classBox);
             dataScrollPane.setViewportView(instanceTable);
             attributesTable = new AttributesTable(data, instanceTable, classBox);
             instanceTable.setAttributesTable(attributesTable);
@@ -907,7 +943,7 @@ public class JMainFrame extends JFrame {
         algorithmsMenu.add(ensembleMenu);
 
         JMenu treesMenu = new JMenu(DECISION_TREES_MENU_TEXT);
-        treesMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.SITEMAP, ICON_SIZE, DECISION_TREE_ICON_COLOR));
+        treesMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.SITEMAP, ICON_SIZE, DECISION_TREE_ICON_COLOR));
         classifiersMenu.add(treesMenu);
         JMenuItem id3Item = new JMenuItem(ClassifiersNamesDictionary.ID3);
         JMenuItem c45Item = new JMenuItem(ClassifiersNamesDictionary.C45);
@@ -940,7 +976,7 @@ public class JMainFrame extends JFrame {
         treesMenu.add(j48Item);
 
         JMenuItem logisticItem = new JMenuItem(ClassifiersNamesDictionary.LOGISTIC);
-        logisticItem.setIcon(IconFontSwing.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
+        logisticItem.setIcon(CrispFontIcon.buildIcon(FontAwesome.LINE_CHART, ICON_SIZE));
         classifiersMenu.add(logisticItem);
         logisticItem.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
@@ -954,7 +990,7 @@ public class JMainFrame extends JFrame {
         );
 
         JMenuItem mlpItem = new JMenuItem(ClassifiersNamesDictionary.NEURAL_NETWORK);
-        mlpItem.setIcon(IconFontSwing.buildIcon(FontAwesome.SHARE_ALT, ICON_SIZE, Color.BLUE));
+        mlpItem.setIcon(CrispFontIcon.buildIcon(FontAwesome.SHARE_ALT, ICON_SIZE, Color.BLUE));
         classifiersMenu.add(mlpItem);
         mlpItem.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
@@ -1054,6 +1090,11 @@ public class JMainFrame extends JFrame {
                         StackingOptionsDialog frame =
                                 new StackingOptionsDialog(JMainFrame.this, EnsemblesNamesDictionary.STACKING,
                                         stackingClassifier, dataBuilder.getResult().getData(), maximumFractionDigits);
+                        ClassifiersSet classifiers = new ClassifiersSet();
+                        classifiers.addClassifier(new CART());
+                        classifiers.addClassifier(new Logistic());
+                        frame.addClassifiers(classifiers);
+                        frame.setMetaClassifier(ClassifiersNamesDictionary.LOGISTIC);
                         executeSimpleBuilding(frame, dataBuilder.getResult());
                     });
                 })
@@ -1202,7 +1243,7 @@ public class JMainFrame extends JFrame {
 
     private void fillStatisticsMenu(JMenu statisticsMenu) {
         JMenuItem attrStatisticsMenu = new JMenuItem(ATTRIBUTES_STATISTICS_MENU_TEXT);
-        attrStatisticsMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
+        attrStatisticsMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.BAR_CHART, ICON_SIZE));
         attrStatisticsMenu.addActionListener(event ->
                 performTaskWithDataAndAttributesValidation(() -> {
                     final DataBuilder dataBuilder = new DataBuilder();
@@ -1237,11 +1278,11 @@ public class JMainFrame extends JFrame {
 
     private void fillServiceMenu(JMenu serviceMenu) {
         JMenuItem historyMenu = new JMenuItem(CLASSIFIERS_HISTORY_MENU_TEXT);
-        historyMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.HISTORY, ICON_SIZE));
+        historyMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.HISTORY, ICON_SIZE));
         historyMenu.addActionListener(e -> resultHistoryFrame.setVisible(true));
 
         JMenuItem backgroundTasksMenu = new JMenuItem(BACKGROUND_TASKS_MENU_TEXT);
-        backgroundTasksMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LIST, ICON_SIZE, Color.BLUE));
+        backgroundTasksMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LIST, ICON_SIZE, Color.BLUE));
         backgroundTasksMenu.addActionListener(e -> backgroundTasksManager.show());
 
         JMenu ecaServiceMenu = new JMenu(ECA_SERVICE_MENU_TEXT);
@@ -1249,13 +1290,13 @@ public class JMainFrame extends JFrame {
         disabledMenuElementList.add(ecaServiceMenu);
 
         JMenuItem experimentRequestMenu = new JMenuItem(EXPERIMENT_REQUEST_MENU_TEXT);
-        experimentRequestMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.GAVEL, ICON_SIZE));
+        experimentRequestMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.GAVEL, ICON_SIZE));
         experimentRequestMenu.addActionListener(experimentRequestActionListener());
         JMenuItem optimalClassifierMenu = new JMenuItem(OPTIMAL_CLASSIFIER_MENU_TEXT);
         optimalClassifierMenu.addActionListener(optimalClassifierActionListener());
 
         JMenuItem ecaServiceTracksMenu = new JMenuItem(ECA_SERVICE_TRACKS_MENU_TEXT);
-        ecaServiceTracksMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LIST_UL, ICON_SIZE));
+        ecaServiceTracksMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LIST_UL, ICON_SIZE));
         ecaServiceTracksMenu.addActionListener(event -> ecaServiceTrackFrame.setVisible(true));
 
         ecaServiceMenu.add(experimentRequestMenu);
@@ -1265,8 +1306,24 @@ public class JMainFrame extends JFrame {
         serviceMenu.add(backgroundTasksMenu);
         serviceMenu.add(ecaServiceMenu);
 
+        JMenuItem monitorMenu = new JMenuItem("Мониторинг ресурсов");
+        monitorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TACHOMETER, ICON_SIZE));
+        monitorMenu.addActionListener(new ActionListener() {
+
+            SystemMonitorFrame systemMonitorFrame;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (systemMonitorFrame == null) {
+                    systemMonitorFrame = new SystemMonitorFrame(JMainFrame.this);
+                }
+                systemMonitorFrame.setVisible(true);
+            }
+        });
+        serviceMenu.add(monitorMenu);
+
         JMenuItem loggingMenu = new JMenuItem(CONSOLE_MENU_TEXT);
-        loggingMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.LAPTOP, ICON_SIZE));
+        loggingMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.LAPTOP, ICON_SIZE));
         loggingMenu.addActionListener(new ActionListener() {
 
             ConsoleFrame consoleFrame = new ConsoleFrame(JMainFrame.this,
@@ -1371,13 +1428,13 @@ public class JMainFrame extends JFrame {
 
     private void fillFileMenu(JMenu fileMenu) {
         JMenuItem openFileMenu = new JMenuItem(OPEN_FILE_MENU_TEXT);
-        openFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FOLDER_OPEN, ICON_SIZE, Color.ORANGE));
+        openFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FOLDER_OPEN, ICON_SIZE, Color.ORANGE));
         openFileMenu.setAccelerator(KeyStroke.getKeyStroke(OPEN_FILE_MENU_KEY_STROKE));
         openFileMenu.addActionListener(openFileActionListener());
         fileMenu.add(openFileMenu);
 
         JMenuItem saveFileMenu = new JMenuItem(SAVE_FILE_MENU_TEXT);
-        saveFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        saveFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         disabledMenuElementList.add(saveFileMenu);
         saveFileMenu.setAccelerator(KeyStroke.getKeyStroke(SAVE_FILE_MENU_KEY_STROKE));
         fileMenu.add(saveFileMenu);
@@ -1385,13 +1442,13 @@ public class JMainFrame extends JFrame {
 
         JMenuItem dbMenu = new JMenuItem(DB_CONNECTION_MENU_TEXT);
         dbMenu.setAccelerator(KeyStroke.getKeyStroke(OPEN_DB_MENU_KEY_STROKE));
-        dbMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.DATABASE, ICON_SIZE, DATABASE_ICON_COLOR));
+        dbMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.DATABASE, ICON_SIZE, DATABASE_ICON_COLOR));
         fileMenu.addSeparator();
         fileMenu.add(dbMenu);
         dbMenu.addActionListener(dbConnectionActionListener());
 
         JMenuItem dbSaverMenu = new JMenuItem(DB_SAVE_MENU_TEXT);
-        dbSaverMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
+        dbSaverMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.FLOPPY_O, ICON_SIZE, Color.BLUE));
         dbSaverMenu.setAccelerator(KeyStroke.getKeyStroke(SAVE_DB_MENU_KEY_STROKE));
         disabledMenuElementList.add(dbSaverMenu);
         dbSaverMenu.addActionListener(dbSaverActionListener());
@@ -1399,43 +1456,43 @@ public class JMainFrame extends JFrame {
 
         JMenuItem urlMenu = new JMenuItem(LOAD_DATA_FROM_NET_MENU_TEXT);
         urlMenu.setAccelerator(KeyStroke.getKeyStroke(URL_MENU_KEY_STROKE));
-        urlMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        urlMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.addSeparator();
         fileMenu.add(urlMenu);
         urlMenu.addActionListener(urlLoaderActionListener());
 
         JMenuItem loadModelMenu = new JMenuItem(LOAD_MODEL_MENU_TEXT);
         loadModelMenu.setAccelerator(KeyStroke.getKeyStroke(LOAD_MODEL_KEY_STROKE));
-        loadModelMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
+        loadModelMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(loadModelMenu);
         loadModelMenu.addActionListener(loadModelActionListener());
 
         JMenuItem loadModelLinkMenu = new JMenuItem(LOAD_CLASSIFIER_MODEL_LINK_TEXT);
-        loadModelLinkMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        loadModelLinkMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.add(loadModelLinkMenu);
         loadModelLinkMenu.addActionListener(loadClassifierFromUrlActionListener());
 
         JMenuItem loadExperimentFromFileMenu = new JMenuItem(LOAD_EXPERIMENT_FROM_FILE_MENU_TEXT);
-        loadExperimentFromFileMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
+        loadExperimentFromFileMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.UPLOAD, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(loadExperimentFromFileMenu);
         loadExperimentFromFileMenu.addActionListener(loadExperimentFromFileActionListener());
 
         JMenuItem loadExperimentFromUrlMenu = new JMenuItem(LOAD_EXPERIMENT_FORM_NET_TEXT);
-        loadExperimentFromUrlMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
+        loadExperimentFromUrlMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.EXTERNAL_LINK, ICON_SIZE, Color.BLUE));
         fileMenu.add(loadExperimentFromUrlMenu);
         loadExperimentFromUrlMenu.addActionListener(loadExperimentFromUrlActionListener());
 
         JMenuItem generatorMenu = new JMenuItem(DATA_GENERATION_MENU_TEXT);
-        generatorMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.CUBES, ICON_SIZE));
+        generatorMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.CUBES, ICON_SIZE));
         generatorMenu.setAccelerator(KeyStroke.getKeyStroke(DATA_GENERATOR_KEY_STROKE));
         fileMenu.addSeparator();
         fileMenu.add(generatorMenu);
         generatorMenu.addActionListener(dataGeneratorActionListener());
 
         JMenuItem exitMenu = new JMenuItem(EXIT_MENU_TEXT);
-        exitMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.SIGN_OUT, ICON_SIZE));
+        exitMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.SIGN_OUT, ICON_SIZE));
         fileMenu.addSeparator();
         fileMenu.add(exitMenu);
         exitMenu.addActionListener(e -> JMainFrame.this.closeWindow());
@@ -1534,6 +1591,10 @@ public class JMainFrame extends JFrame {
                 heterogeneousClassifier.setSeed(seed);
                 EnsembleOptionsDialog frame = new EnsembleOptionsDialog(JMainFrame.this,
                         title, heterogeneousClassifier, dataBuilder.getResult().getData(), maximumFractionDigits);
+                ClassifiersSet classifiers = new ClassifiersSet();
+                classifiers.addClassifier(new CART());
+                classifiers.addClassifier(new Logistic());
+                frame.addClassifiers(classifiers);
                 frame.setSampleEnabled(sample);
                 executeIterativeBuilding(frame, dataBuilder.getResult());
             });
@@ -1971,19 +2032,20 @@ public class JMainFrame extends JFrame {
                                 ContingencyTableOptionsDialog(JMainFrame.this, dataBuilder.getResult().getData());
                         contingencyTableOptionsDialog.setVisible(true);
                         if (contingencyTableOptionsDialog.isDialogResult()) {
-                            int rowAttrIndex = contingencyTableOptionsDialog.gerRowAttributeIndex();
-                            int colAttrIndex = contingencyTableOptionsDialog.gerColAttributeIndex();
+                            String rowAttrName = contingencyTableOptionsDialog.gerRowAttribute();
+                            String colAttrName = contingencyTableOptionsDialog.gerColAttribute();
+                            Attribute rowAttribute = dataBuilder.getResult().getData().attribute(rowAttrName);
+                            Attribute colAttribute = dataBuilder.getResult().getData().attribute(colAttrName);
                             ContingencyTable contingencyTable = new ContingencyTable(dataBuilder.getResult().getData());
                             contingencyTable.setAlpha(contingencyTableOptionsDialog.getAlpha());
                             contingencyTable.setUseYates(contingencyTableOptionsDialog.isUseYates());
                             ContingencyTableAction contingencyTableAction =
-                                    new ContingencyTableAction(contingencyTable, rowAttrIndex, colAttrIndex);
+                                    new ContingencyTableAction(contingencyTable, rowAttribute.index(),
+                                            colAttribute.index());
                             LoadDialog progress = new LoadDialog(JMainFrame.this, contingencyTableAction,
                                     CONTINGENCY_TABLE_LOADING_MESSAGE);
 
                             processAsyncTask(progress, () -> {
-                                Attribute rowAttribute = dataBuilder.getResult().getData().attribute(rowAttrIndex);
-                                Attribute colAttribute = dataBuilder.getResult().getData().attribute(colAttrIndex);
                                 DecimalFormat decimalFormat = NumericFormatFactory.getInstance();
                                 decimalFormat.setMaximumFractionDigits(maximumFractionDigits);
                                 ContingencyTableReportModel reportModel = new ContingencyTableReportModel();

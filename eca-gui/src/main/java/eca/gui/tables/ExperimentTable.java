@@ -90,12 +90,14 @@ public class ExperimentTable extends JDataTableBase {
     }
 
     public void clear() {
-        boolean isEmpty = experimentModel().getExperiment().getHistory().isEmpty();
-        experimentModel().clear();
-        classificationResultsFrameBases.forEach((key, value) -> value.dispose());
-        classificationResultsFrameBases.clear();
-        if (!isEmpty) {
-            SwingUtilities.invokeLater(System::gc);
+        if (experimentModel().getExperiment() != null) {
+            boolean isEmpty = experimentModel().getExperiment().getHistory().isEmpty();
+            experimentModel().clear();
+            classificationResultsFrameBases.forEach((key, value) -> value.dispose());
+            classificationResultsFrameBases.clear();
+            if (!isEmpty) {
+                SwingUtilities.invokeLater(System::gc);
+            }
         }
     }
 

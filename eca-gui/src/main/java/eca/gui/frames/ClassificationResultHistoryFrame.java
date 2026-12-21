@@ -2,10 +2,10 @@ package eca.gui.frames;
 
 import eca.config.ConfigurationService;
 import eca.gui.ButtonUtils;
+import eca.gui.CrispFontIcon;
 import eca.gui.EvaluationResultsHistoryModel;
 import eca.gui.frames.results.ClassificationResultsFrameBase;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 
 import javax.swing.*;
 import javax.swing.event.PopupMenuEvent;
@@ -89,11 +89,11 @@ public class ClassificationResultHistoryFrame extends JFrame {
         JPopupMenu popupMenu = new JPopupMenu();
         popupMenu.setPopupSize(POPUP_DIMENSION);
         JMenuItem deleteMenu = new JMenuItem(DELETE_ATTR_MENU_TEXT);
-        deleteMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TIMES, ICON_SIZE));
+        deleteMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TIMES, ICON_SIZE));
         deleteMenu.setEnabled(false);
         clearMenu = new JMenuItem(CLEAR_DATA_MENU_TEXT);
         clearMenu.setEnabled(false);
-        clearMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.TRASH, ICON_SIZE));
+        clearMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.TRASH, ICON_SIZE));
         popupMenu.addPopupMenuListener(new PopupMenuListener() {
 
             @Override

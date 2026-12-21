@@ -263,6 +263,10 @@ public class InstancesTableModel extends AbstractTableModel implements PageableT
         fireTableDataChanged();
     }
 
+    public int getTotalSize() {
+        return dataSetList.size();
+    }
+
     private void setFirstPage() {
         firstPage();
         notifyListeners();

@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package eca.gui.panels;
 
 import eca.config.VelocityConfigService;
@@ -35,9 +30,11 @@ public class ClassifyInstancePanel extends JPanel {
     private static final String VM_TEMPLATES_CLASSIFY_OBJECT_VM = "vm-templates/classifyObject.vm";
 
     private static final String CLASSIFY_INFO = "Классифицировать новый пример";
+    private static final String GENERATE_INFO = "Заполнить таблицу случайным примером";
     private static final String RESET_INFO = "Сбросить все значения в таблице";
     private static final String CLASSIFY_INSTANCE_TITLE = "Классификация примера";
     private static final String CLASSIFY_BUTTON_TEXT = "Классифицировать";
+    private static final String GENERATE_BUTTON_TEXT = "Сгенерировать пример";
     private static final String RESET_BUTTON_TEXT = "Сброс значений";
     private static final String CLASS_NAME_FORMAT = "Значение класса %s";
     private static final Dimension SCROLL_PANE_PREFERRED_SIZE = new Dimension(400, 300);
@@ -79,7 +76,7 @@ public class ClassifyInstancePanel extends JPanel {
         pane.setVerticalScrollBarPolicy(VERTICAL_SCROLLBAR_AS_NEEDED);
 
         JTextPane classField = new JTextPane();
-        classField.setPreferredSize(new Dimension(300,100));
+        classField.setPreferredSize(new Dimension(300, 100));
         classField.setEditable(false);
         classField.setContentType(CONTENT_TYPE);
         classField.setBackground(Color.WHITE);
@@ -101,19 +98,32 @@ public class ClassifyInstancePanel extends JPanel {
                         JOptionPane.WARNING_MESSAGE);
             }
         });
+
+        JButton generateButton = createButton(GENERATE_BUTTON_TEXT);
+        if (classifyInstanceTable.data().numInstances() > 0) {
+            generateButton.setToolTipText(GENERATE_INFO);
+            generateButton.addActionListener(e -> {
+                classifyInstanceTable.fillRandomInstance();
+                classField.setText(StringUtils.EMPTY);
+            });
+        }
+
         JButton resetButton = createButton(RESET_BUTTON_TEXT);
         resetButton.setToolTipText(RESET_INFO);
         resetButton.addActionListener(e -> {
             classifyInstanceTable.reset();
             classField.setText(StringUtils.EMPTY);
         });
-        //-----------------------------------------------------
-        top.add(pane, new GridBagConstraints(0, 0, 2, 1, 1, 1,
+
+        JPanel buttonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+        buttonsPanel.add(classifyButton);
+        buttonsPanel.add(generateButton);
+        buttonsPanel.add(resetButton);
+
+        top.add(pane, new GridBagConstraints(0, 0, 1, 1, 1, 1,
                 GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(15, 0, 10, 0), 0, 0));
-        top.add(classifyButton, new GridBagConstraints(0, 1, 1, 1, 1, 1,
-                GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(0, 0, 10, 3), 0, 0));
-        top.add(resetButton, new GridBagConstraints(1, 1, 1, 1, 1, 1,
-                GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 3, 10, 0), 0, 0));
+        top.add(buttonsPanel, new GridBagConstraints(0, 1, 1, 1, 1, 0,
+                GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 10, 0), 0, 0));
         this.add(top, new GridBagConstraints(0, 0, 1, 1, 1, 1,
                 GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 0, 10, 0), 0, 0));
         this.add(bottom, new GridBagConstraints(0, 1, 1, 1, 1, 0,

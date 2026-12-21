@@ -2,11 +2,11 @@ package eca.gui.tables;
 
 import eca.dictionary.AttributesTypesDictionary;
 import eca.gui.Cleanable;
+import eca.gui.CrispFontIcon;
 import eca.gui.GuiUtils;
 import eca.gui.logging.LoggerUtils;
 import eca.gui.tables.models.AttributesTableModel;
 import jiconfont.icons.font_awesome.FontAwesome;
-import jiconfont.swing.IconFontSwing;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import weka.core.Attribute;
@@ -18,6 +18,7 @@ import javax.swing.event.PopupMenuListener;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
+import java.util.Set;
 
 import static eca.gui.GuiUtils.ICON_SIZE;
 
@@ -68,7 +69,7 @@ public class AttributesTable extends JDataTableBase implements Cleanable {
             }
         });
 
-        renameMenu.setIcon(IconFontSwing.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
+        renameMenu.setIcon(CrispFontIcon.buildIcon(FontAwesome.PENCIL, ICON_SIZE));
 
         renameMenu.addActionListener(evt -> {
             int i = getSelectedRow();
@@ -98,6 +99,10 @@ public class AttributesTable extends JDataTableBase implements Cleanable {
 
         popMenu.add(renameMenu);
         this.setAutoResizeOff(false);
+    }
+
+    public void applySelectedAttributes(Set<String> selectedAttributeNames, String classAttributeName) {
+        getAttributesTableModel().applySelectedAttributes(selectedAttributeNames, classAttributeName);
     }
 
     public void selectAllAttributes() {

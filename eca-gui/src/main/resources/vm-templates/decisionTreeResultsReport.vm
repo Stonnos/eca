@@ -6,11 +6,14 @@
 </head>
 <body>
 #parse("evaluationResultsReport.vm")
+#if($treeImage)
 <div class="img-scroll-pane">
     <figure class="attachment">
         <p><img src="data:image/png;base64,$treeImage.base64String"></p>
     </figure>
 </div>
-<div class="img-caption">Рисунок 2 $treeImage.title</div>
+<div class="img-caption">Рисунок $figureNum $treeImage.title</div>
+#set($figureNum = $figureNum + 1)
+#end
 </body>
 </html>

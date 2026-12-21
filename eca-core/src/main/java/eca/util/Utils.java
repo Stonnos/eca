@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /**
  * Utility class.
@@ -200,6 +201,20 @@ public class Utils {
     }
 
     /**
+     * Gets nominal attributes names as array.
+     *
+     * @param data - instances
+     * @return attributes names as array
+     */
+    public static String[] getNominalAttributeNames(Instances data) {
+        return IntStream.range(0, data.numAttributes())
+                .mapToObj(data::attribute)
+                .filter(Attribute::isNominal)
+                .map(Attribute::name)
+                .toArray(String[]::new);
+    }
+
+    /**
      * Splits string into words separated by commas.
      *
      * @param str - string to split
@@ -224,5 +239,27 @@ public class Utils {
                                                               String missingValue) {
         double value = function.apply(evaluation);
         return weka.core.Utils.isMissingValue(value) ? missingValue : format.format(value);
+    }
+
+    /**
+     * Returns the number of instances used in the given evaluation.
+     * <p>
+     * If the evaluation's dataset contains no instances, the count is estimated
+     * by dividing the total evaluated instances by the number of tests.
+     *
+     * @param evaluation the {@link Evaluation} object containing dataset and test statistics
+     * @return the number of instances in the dataset, or the average number of instances
+     *         per test if the dataset is empty
+     * @throws NullPointerException if {@code evaluation} or its underlying data is {@code null}
+     * @throws ArithmeticException  if the dataset is empty and {@code evaluation.getNumTests()} is zero
+     */
+    public static int numInstances(Evaluation evaluation) {
+        if (evaluation.getData().numInstances() == 0) {
+            if (evaluation.getNumTests() == 0) {
+                return (int) evaluation.numInstances();
+            }
+            return (int) (evaluation.numInstances() / evaluation.getNumTests());
+        }
+        return evaluation.getData().numInstances();
     }
 }

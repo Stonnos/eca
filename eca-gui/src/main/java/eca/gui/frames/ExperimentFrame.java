@@ -32,10 +32,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.concurrent.Executors;
 
 import static eca.gui.ButtonUtils.createButton;
 import static eca.gui.GuiUtils.removeComponents;
 import static eca.gui.GuiUtils.showFormattedErrorMessageDialog;
+import static eca.util.MessageTextUtils.MODEL_EMPTY_DATASET;
 
 /**
  * Implements basic experiment frame.
@@ -49,6 +51,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             ConfigurationService.getApplicationConfigService();
 
     private static final String BUILDING_PROGRESS_TITLE = "Пожалуйста подождите, идет построение моделей...";
+    private static final String STOP_PROGRESS_TITLE = "Пожалуйста подождите, идет остановка эксперимента...";
     private static final String LOAD_EXPERIMENT_TITLE = "Пожалуйста подождите, идет загрузка истории эксперимента...";
     private static final String SAVE_EXPERIMENT_TITLE = "Пожалуйста подождите, идет сохранение истории эксперимента...";
     private static final String EXPERIMENT_HISTORY_TITLE = "История эксперимента";
@@ -117,6 +120,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
     private InstancesFrame dataFrame;
 
     private volatile boolean disposed;
+    private volatile boolean finished;
 
     protected ExperimentFrame(Class<T> experimentClass, T experiment, JFrame parent, int digits) {
         Objects.requireNonNull(experimentClass, "Expected not null experiment class");
@@ -136,7 +140,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
     public void dispose() {
         disposed = true;
         if (worker != null && !worker.isCancelled()) {
-            worker.cancel(true);
+            cancelExperiment();
         }
         worker = null;
         experimentTable.clearAndResetExperimentModel();
@@ -176,6 +180,8 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             experimentResultsPane.setText(ReportGenerator.getExperimentResultsAsHtml(experimentHistory,
                     CONFIG_SERVICE.getApplicationConfig().getExperimentConfig().getNumBestResults()));
             experimentResultsPane.setCaretPosition(0);
+        } else {
+            experimentResultsPane.setText("");
         }
     }
 
@@ -183,8 +189,11 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
 
     protected void doBegin() {
         experimentProgressBar.setValue(0);
+        experiment.setCanceled(false);
+        experiment.incrementRunId();
         worker = new ExperimentWorker();
         timer = new TimeWorker();
+        finished = false;
     }
 
     private void createEvaluationMethodPanel() {
@@ -287,15 +296,27 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
         saveButton = createButton(SAVE_BUTTON_TEXT);
         loadButton = createButton(LOAD_BUTTON_TEXT);
 
-        initialDataButton.addActionListener(e -> {
-            if (dataFrame == null) {
-                dataFrame = new InstancesFrame(experiment.getData(), ExperimentFrame.this);
-            }
-            dataFrame.setVisible(true);
-        });
+        if (experiment.getData().numInstances() > 0) {
+            startButton.addActionListener(e -> startExperiment());
+            initialDataButton.addActionListener(e -> {
+                if (dataFrame == null) {
+                    dataFrame = new InstancesFrame(experiment.getData(), ExperimentFrame.this);
+                }
+                dataFrame.setVisible(true);
+            });
+        } else {
+            initialDataButton.setEnabled(false);
+            initialDataButton.setToolTipText(MODEL_EMPTY_DATASET);
+            startButton.setEnabled(false);
+            startButton.setToolTipText(MODEL_EMPTY_DATASET);
+        }
 
-        startButton.addActionListener(e -> startExperiment());
-        stopButton.addActionListener(e -> worker.cancel(true));
+        stopButton.addActionListener(e -> {
+            experimentResultsPane.setText(
+                    String.format(PROGRESS_TITLE_FORMAT, EXPERIMENT_RESULTS_FONT_SIZE, STOP_PROGRESS_TITLE));
+            stopButton.setEnabled(false);
+            cancelExperiment();
+        });
         optionsButton.addActionListener(e -> initializeExperimentOptions());
         saveButton.addActionListener(event -> saveExperimentHistory());
         loadButton.addActionListener(event -> loadExperiment());
@@ -327,6 +348,11 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
                 new GridBagConstraints(0, 7, 1, 1, 1, 0,
                         GridBagConstraints.CENTER, GridBagConstraints.HORIZONTAL, new Insets(0, 5, 10, 5), 0, 0));
         return experimentMenuPanel;
+    }
+
+    private void cancelExperiment() {
+        experiment.setCanceled(true);
+        worker.cancel(true);
     }
 
     private void createTimerField() {
@@ -469,7 +495,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
         @Override
         protected Void doInBackground() {
             Date startTime = new Date();
-            while (!worker.isDone()) {
+            while (!finished) {
                 try {
                     Thread.sleep(TIMER_DELAY_IN_MILLIS);
                     long currentTimeMillis = new Date().getTime() - startTime.getTime();
@@ -506,17 +532,30 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
 
         @Override
         protected Void doInBackground() {
+            var stepExecutor = Executors.newSingleThreadExecutor();
             try {
                 while (!isCancelled() && object.hasNext()) {
-                    performNextIteration();
+                    performNextIteration(stepExecutor);
                     updateProgress();
                 }
-            } catch (Throwable e) {
-                LoggerUtils.error(log, e);
-                error = true;
-                experimentResultsPane.setText(e.toString());
+            } catch (Throwable ex) {
+                handleError(ex);
+            } finally {
+                stepExecutor.shutdownNow();
             }
             return null;
+        }
+
+        private void handleError(Throwable ex) {
+            if (!isCancelled() && !disposed) {
+                LoggerUtils.error(log, ex.getCause());
+                error = true;
+                SwingUtilities.invokeLater(() -> {
+                    if (!disposed && experimentResultsPane != null) {
+                        experimentResultsPane.setText(String.valueOf(ex.getCause()));
+                    }
+                });
+            }
         }
 
         @Override
@@ -524,6 +563,7 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             setProgress(100);
             setStateForButtons(true);
             setStateForOptions(true);
+            finished = true;
             if (!disposed) {
                 if (!error) {
                     experimentTable.sortByBestResults();
@@ -537,14 +577,21 @@ public abstract class ExperimentFrame<T extends AbstractExperiment<?>> extends J
             }
         }
 
-        private void performNextIteration() {
+        private void performNextIteration(java.util.concurrent.ExecutorService executorService) {
             try {
-                object.next();
+                var stepFuture = executorService.submit(() -> {
+                    object.next();
+                    return null;
+                });
+                stepFuture.get();
                 if (!isCancelled()) {
                     experimentTable.notifyLastInsertedResults();
                 }
-            } catch (Exception e) {
-                LoggerUtils.error(log, e);
+            } catch (InterruptedException ex) {
+                log.warn("Experiment {} has been interrupted", experimentId);
+                Thread.currentThread().interrupt();
+            } catch (Exception ex) {
+                LoggerUtils.error(log, ex);
             }
         }
 

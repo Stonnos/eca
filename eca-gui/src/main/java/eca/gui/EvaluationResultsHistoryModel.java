@@ -27,9 +27,9 @@ public class EvaluationResultsHistoryModel extends DefaultListModel<String> {
 
     public void add(ClassificationResultsFrameBase resultsFrameBase) {
         synchronized (lifecycleMonitor) {
-            resultsFrameBases.add(resultsFrameBase);
+            resultsFrameBases.addFirst(resultsFrameBase);
             String classifierTitle = getClassifierName(resultsFrameBase.classifier());
-            addElement(String.format(HISTORY_FORMAT, simpleDateFormat.format(resultsFrameBase.getCreationDate()),
+            add(0, String.format(HISTORY_FORMAT, simpleDateFormat.format(resultsFrameBase.getCreationDate()),
                     classifierTitle));
         }
     }

@@ -37,7 +37,8 @@ public class HyperbolicTangentFunction extends AbstractFunction {
 
     @Override
     public double derivative(double s) {
-        return getCoefficient() * (1 - Math.pow(process(s), 2));
+        double y = process(s);
+        return getCoefficient() * (1 - y * y);
     }
 
 }

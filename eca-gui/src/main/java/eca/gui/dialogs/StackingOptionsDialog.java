@@ -86,6 +86,10 @@ public class StackingOptionsDialog extends ClassifierOptionsDialogBase<StackingC
         }
     }
 
+    public void setMetaClassifier(String classifierName) {
+        metaClassifierBox.setSelectedItem(classifierName);
+    }
+
     @Override
     public void dispose() {
         baseClassifiersListModel.clear();
